@@ -776,6 +776,13 @@ function formatAiText(text) {
     .join("");
 }
 
+function quotaBadgeFromResponse(response) {
+  const limit = response.headers.get("x-ai-quota-limit");
+  const remaining = response.headers.get("x-ai-quota-remaining");
+  if (!limit || remaining === null) return "";
+  return `<small class="quota-badge">${escapeHtml(remaining)} of ${escapeHtml(limit)} AI generations left today</small>`;
+}
+
 function plainGeneratedScriptText(text, meta) {
   return [
     `Product: ${meta.product}`,
@@ -883,9 +890,11 @@ async function renderHookVariations(hook) {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "AI server error");
+    const quotaBadge = quotaBadgeFromResponse(response);
     $("#hookVariationList").innerHTML = `
       <span>${hook.type} variations</span>
       <strong>${hook.text}</strong>
+      ${quotaBadge}
       ${formatAiText(data.text)}
     `;
   } catch (_error) {
@@ -1485,9 +1494,11 @@ async function generateScriptWithAi() {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "AI server error");
+    const quotaBadge = quotaBadgeFromResponse(response);
     $("#generatedScript").innerHTML = `
       <h3>${hook} script</h3>
       <small class="ai-provider-badge">${data.provider === "ollama" ? "Ollama local AI" : "OpenAI"}</small>
+      ${quotaBadge}
       ${formatAiText(data.text)}
     `;
     showToast(data.provider === "ollama" ? "Generated with Ollama local AI" : "Generated with OpenAI");
