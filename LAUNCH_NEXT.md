@@ -18,6 +18,7 @@ http://127.0.0.1:3001/index.html
 ```powershell
 npm.cmd test
 npm.cmd run health
+npm.cmd run prod:check
 ```
 
 ## Local Backup
@@ -63,3 +64,5 @@ Expected health:
 6. Disable demo AI in production with `ALLOW_DEMO_AI=false`.
 7. Restrict CORS to the final domain.
 8. Add per-user usage limits by plan.
+
+`npm.cmd run prod:check` should fail locally because demo mode and localhost URLs are intentionally enabled for development. It should pass only after production domain, CORS, payment or launch mode, and demo restrictions are finalized.

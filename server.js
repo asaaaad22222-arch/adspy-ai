@@ -13,20 +13,20 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "missing-key" 
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
   : null;
-const supabaseUrl = process.env.SUPABASE_URL || "https://ovyknqcxvhdxtrxiuhbr.supabase.co";
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || "sb_publishable_mkFb2ZRbtf2SkPZwid55oQ_IBoGMlAa";
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ingestionApiKey = process.env.INGESTION_API_KEY;
 const allowDemoAi = process.env.ALLOW_DEMO_AI !== "false";
 const ollamaUrl = process.env.OLLAMA_URL || "http://localhost:11434";
 const ollamaModel = process.env.OLLAMA_MODEL || "llama3.2:1b";
 const aiProvider = process.env.AI_PROVIDER || "ollama";
-const appBaseUrl = process.env.APP_BASE_URL || "http://127.0.0.1:4173/index.html";
+const appBaseUrl = process.env.APP_BASE_URL || "http://127.0.0.1:3001/index.html";
 const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 const paypalBaseUrl = process.env.PAYPAL_ENV === "live"
   ? "https://api-m.paypal.com"
   : "https://api-m.sandbox.paypal.com";
-const allowedOrigins = (process.env.FRONTEND_ORIGINS || "http://127.0.0.1:4173,http://localhost:4173")
+const allowedOrigins = (process.env.FRONTEND_ORIGINS || "http://127.0.0.1:3001,http://localhost:3001")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
@@ -195,6 +195,11 @@ async function requireUser(req, res, next) {
   if (allowDemoAi && req.get("x-demo-mode") === "true") {
     req.user = { id: "demo-user", email: "demo@adspy.ai", demo: true };
     next();
+    return;
+  }
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    res.status(500).json({ error: "Supabase auth config is missing in .env" });
     return;
   }
 
@@ -432,6 +437,13 @@ function requireIngestionKey(req, res, next) {
 }
 
 async function supabaseRest(path, options = {}) {
+  if (!supabaseUrl) {
+    throw new Error("SUPABASE_URL is missing in .env");
+  }
+  if (!supabaseServiceRoleKey) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing in .env");
+  }
+
   const response = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
     ...options,
     headers: {
