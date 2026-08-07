@@ -796,6 +796,27 @@ app.post("/api/admin/grant-subscription", adminRateLimit, requireAdminKey, async
   });
 }));
 
+app.get("/api/admin/beta-summary", adminRateLimit, requireAdminKey, asyncHandler(async (_req, res) => {
+  const rows = await supabaseRest(
+    "subscriptions?provider=eq.manual&status=eq.active&select=plan,current_period_end",
+    { method: "GET" },
+  );
+  const activeRows = (rows || []).filter((row) => {
+    return row.current_period_end ? new Date(row.current_period_end).getTime() > Date.now() : true;
+  });
+  const byPlan = activeRows.reduce((counts, row) => {
+    const plan = row.plan || "Unknown";
+    counts[plan] = (counts[plan] || 0) + 1;
+    return counts;
+  }, {});
+
+  res.json({
+    ok: true,
+    active_beta_users: activeRows.length,
+    by_plan: byPlan,
+  });
+}));
+
 app.post("/api/import-ads", ingestionRateLimit, requireIngestionKey, asyncHandler(async (req, res) => {
   const userId = cleanText(req.body.user_id);
   const source = cleanText(req.body.source, "external");

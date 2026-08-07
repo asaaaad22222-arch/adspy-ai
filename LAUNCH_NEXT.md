@@ -82,6 +82,12 @@ powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1 -UserId "SUPABAS
 
 Use `Starter`, `Pro`, or `Business`.
 
+View active manual beta users:
+
+```powershell
+npm.cmd run beta:summary
+```
+
 ## Production Blocks Remaining
 
 1. Run `supabase/017_ai_usage_quotas.sql` for persistent real-user AI quotas.
