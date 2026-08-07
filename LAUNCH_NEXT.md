@@ -39,6 +39,7 @@ Expected health:
 
 - `ai.provider`: `ollama`
 - `ai.ollama`: `ready`
+- `aiDailyQuotas.Demo`: `30`
 - `supabase.serviceRoleKey`: `configured`
 - `ingestion`: `configured`
 - `payments.paypal`: `not_configured`

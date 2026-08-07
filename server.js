@@ -31,6 +31,7 @@ const allowedOrigins = (process.env.FRONTEND_ORIGINS || "http://127.0.0.1:3001,h
   .map((origin) => origin.trim())
   .filter(Boolean);
 const rateLimitBuckets = new Map();
+const aiUsageBuckets = new Map();
 const publicFiles = new Set([
   "app.js",
   "config.js",
@@ -64,6 +65,13 @@ const planCatalog = {
     price: 149,
     stripePriceEnv: "STRIPE_PRICE_BUSINESS",
   },
+};
+
+const aiDailyQuotas = {
+  Demo: 30,
+  Starter: 50,
+  Pro: 250,
+  Business: 1000,
 };
 
 app.disable("x-powered-by");
@@ -163,6 +171,44 @@ function configured(value) {
   return Boolean(String(value || "").trim());
 }
 
+function aiQuotaForPlan(plan) {
+  return aiDailyQuotas[plan] || aiDailyQuotas.Starter;
+}
+
+function dailyResetAt() {
+  const reset = new Date();
+  reset.setUTCHours(24, 0, 0, 0);
+  return reset.getTime();
+}
+
+function consumeAiQuota(req, res) {
+  const plan = req.subscription?.plan || (req.user?.demo ? "Demo" : "Starter");
+  const limit = aiQuotaForPlan(plan);
+  const key = `${req.user?.id || req.ip}:${plan}`;
+  const now = Date.now();
+  const current = aiUsageBuckets.get(key) || { count: 0, resetAt: dailyResetAt() };
+
+  if (current.resetAt <= now) {
+    current.count = 0;
+    current.resetAt = dailyResetAt();
+  }
+
+  if (current.count >= limit) {
+    res.set("x-ai-quota-limit", String(limit));
+    res.set("x-ai-quota-remaining", "0");
+    res.set("x-ai-quota-reset", new Date(current.resetAt).toISOString());
+    res.status(429).json({ error: `Daily AI quota reached for ${plan} plan`, limit, remaining: 0 });
+    return false;
+  }
+
+  current.count += 1;
+  aiUsageBuckets.set(key, current);
+  res.set("x-ai-quota-limit", String(limit));
+  res.set("x-ai-quota-remaining", String(Math.max(limit - current.count, 0)));
+  res.set("x-ai-quota-reset", new Date(current.resetAt).toISOString());
+  return true;
+}
+
 async function healthPayload() {
   const ollama = await checkOllamaStatus();
   return {
@@ -188,6 +234,7 @@ async function healthPayload() {
     },
     ingestion: configured(ingestionApiKey) ? "configured" : "not_configured",
     demoAi: allowDemoAi ? "enabled" : "disabled",
+    aiDailyQuotas,
   };
 }
 
@@ -241,6 +288,7 @@ async function requireRealUser(req, res, next) {
 async function requireActiveSubscription(req, res, next) {
   await requireUser(req, res, async () => {
     if (req.user?.demo) {
+      req.subscription = { plan: "Demo", status: "active" };
       next();
       return;
     }
@@ -250,7 +298,7 @@ async function requireActiveSubscription(req, res, next) {
     }
 
     const rows = await supabaseRest(
-      `subscriptions?user_id=eq.${req.user.id}&status=eq.active&select=id,current_period_end&limit=1`,
+      `subscriptions?user_id=eq.${req.user.id}&status=eq.active&select=id,plan,status,current_period_end&limit=1`,
       { method: "GET" },
     );
     const subscription = rows?.[0];
@@ -263,6 +311,10 @@ async function requireActiveSubscription(req, res, next) {
       return;
     }
 
+    req.subscription = {
+      plan: subscription.plan || "Starter",
+      status: subscription.status || "active",
+    };
     next();
   });
 }
@@ -719,6 +771,7 @@ app.post("/api/generate-script", aiRateLimit, requireAiProviderConfigured, requi
     res.status(400).json({ error: `Missing required field(s): ${missing.join(", ")}` });
     return;
   }
+  if (!consumeAiQuota(req, res)) return;
 
   const product = cleanText(req.body.product);
   const niche = cleanText(req.body.niche);
@@ -782,6 +835,7 @@ app.post("/api/generate-hook-variations", aiRateLimit, requireAiProviderConfigur
     res.status(400).json({ error: `Missing required field(s): ${missing.join(", ")}` });
     return;
   }
+  if (!consumeAiQuota(req, res)) return;
 
   const hook = cleanText(req.body.hook);
   const niche = cleanText(req.body.niche);
