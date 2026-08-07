@@ -108,6 +108,12 @@ View all subscriptions with user emails:
 npm.cmd run admin:subscriptions
 ```
 
+Daily beta report:
+
+```powershell
+npm.cmd run beta:report
+```
+
 ## Production Blocks Remaining
 
 1. Run `supabase/017_ai_usage_quotas.sql` for persistent real-user AI quotas.
