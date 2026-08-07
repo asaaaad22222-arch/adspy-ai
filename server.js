@@ -823,6 +823,17 @@ app.get("/api/admin/users", adminRateLimit, requireAdminKey, asyncHandler(async 
     return;
   }
 
+  const users = (await supabaseAdminUsers()).map((user) => ({
+    id: user.id,
+    email: user.email,
+    created_at: user.created_at,
+    last_sign_in_at: user.last_sign_in_at,
+  }));
+
+  res.json({ ok: true, users });
+}));
+
+async function supabaseAdminUsers() {
   const response = await fetch(`${supabaseUrl}/auth/v1/admin/users?page=1&per_page=100`, {
     headers: {
       apikey: supabaseServiceRoleKey,
@@ -831,18 +842,23 @@ app.get("/api/admin/users", adminRateLimit, requireAdminKey, asyncHandler(async 
   });
   const data = await response.json();
   if (!response.ok) {
-    res.status(502).json({ error: data?.message || data?.error || "Supabase admin users request failed" });
-    return;
+    throw new Error(data?.message || data?.error || "Supabase admin users request failed");
   }
+  return data.users || [];
+}
 
-  const users = (data.users || []).map((user) => ({
-    id: user.id,
-    email: user.email,
-    created_at: user.created_at,
-    last_sign_in_at: user.last_sign_in_at,
+app.get("/api/admin/subscriptions", adminRateLimit, requireAdminKey, asyncHandler(async (_req, res) => {
+  const [subscriptions, users] = await Promise.all([
+    supabaseRest("subscriptions?select=user_id,provider,plan,status,current_period_end,updated_at&order=updated_at.desc", { method: "GET" }),
+    supabaseAdminUsers(),
+  ]);
+  const emailById = new Map(users.map((user) => [user.id, user.email]));
+  const rows = (subscriptions || []).map((subscription) => ({
+    ...subscription,
+    email: emailById.get(subscription.user_id) || null,
   }));
 
-  res.json({ ok: true, users });
+  res.json({ ok: true, subscriptions: rows });
 }));
 
 app.post("/api/admin/revoke-subscription", adminRateLimit, requireAdminKey, asyncHandler(async (req, res) => {
