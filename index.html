@@ -8,7 +8,7 @@
       name="description"
       content="Find winning e-commerce ads, analyze marketing hooks, and generate high-converting ad creatives using AI."
     />
-    <link rel="stylesheet" href="styles.css?v=beta-guide-1" />
+    <link rel="stylesheet" href="styles.css?v=feedback-1" />
   </head>
   <body>
     <div id="backendBanner" class="backend-banner hidden">
@@ -542,6 +542,40 @@
                 <li>What feature would make this worth paying for?</li>
               </ul>
             </article>
+            <article class="guide-panel feedback-panel">
+              <span class="eyebrow">Submit feedback</span>
+              <h3>Beta feedback</h3>
+              <form id="betaFeedbackForm" class="feedback-form">
+                <label>
+                  Category
+                  <select id="feedbackCategory">
+                    <option>AI quality</option>
+                    <option>Ad Search</option>
+                    <option>Hook Finder</option>
+                    <option>Product Finder</option>
+                    <option>Saved Ads</option>
+                    <option>Design</option>
+                    <option>Bug</option>
+                    <option>Pricing value</option>
+                  </select>
+                </label>
+                <label>
+                  Rating
+                  <select id="feedbackRating">
+                    <option value="5">5 - Excellent</option>
+                    <option value="4">4 - Good</option>
+                    <option value="3">3 - Average</option>
+                    <option value="2">2 - Weak</option>
+                    <option value="1">1 - Bad</option>
+                  </select>
+                </label>
+                <label>
+                  Message
+                  <textarea id="feedbackMessage" rows="5" placeholder="What worked, what broke, or what would make this valuable?"></textarea>
+                </label>
+                <button class="primary-btn" type="submit">Send feedback</button>
+              </form>
+            </article>
           </div>
         </section>
       </main>
@@ -549,7 +583,7 @@
 
     <div id="toast" class="toast" role="status"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="config.js?v=beta-guide-1"></script>
-    <script src="app.js?v=beta-guide-1"></script>
+    <script src="config.js?v=feedback-1"></script>
+    <script src="app.js?v=feedback-1"></script>
   </body>
 </html>

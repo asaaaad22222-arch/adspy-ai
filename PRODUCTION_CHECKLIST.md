@@ -26,6 +26,7 @@ This project is moving from prototype to secure SaaS. Use this checklist to make
 - YouTube Shorts: supported in ads and products after running `supabase/010_youtube_shorts_platform.sql`.
 - PayPal: backend routes exist, but the UI is disabled until real credentials are available.
 - Manual beta access: `/api/admin/grant-subscription` can grant Starter, Pro, or Business without payment when `ADMIN_API_KEY` is configured and `supabase/018_manual_beta_subscriptions.sql` has been run.
+- Beta feedback: testers can submit categorized feedback after running `supabase/019_beta_feedback.sql`.
 - PayPal capture: checkout return can capture approved orders and activate 30 days of access after running `supabase/016_paypal_subscriptions.sql`.
 - Stripe: backend checkout/webhook code is kept for later, but hidden from the launch UI unless a supported legal setup is available.
 - Stripe subscriptions: webhook and `subscriptions` table are scaffolded after running `supabase/015_subscriptions.sql`.

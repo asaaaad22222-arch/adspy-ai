@@ -731,6 +731,25 @@ select:focus {
   line-height: 1.75;
 }
 
+.feedback-panel {
+  grid-column: 1 / -1;
+}
+
+.feedback-form {
+  display: grid;
+  gap: 12px;
+}
+
+.feedback-form textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 11px 12px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, .74);
+}
+
 .checkout-panel h3 {
   margin: 6px 0 8px;
   font-family: Georgia, "Times New Roman", serif;

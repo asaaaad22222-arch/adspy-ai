@@ -879,6 +879,36 @@ async function saveGeneratedScript(scriptText, meta) {
   await loadSavedScripts();
 }
 
+async function submitBetaFeedback(event) {
+  event.preventDefault();
+  const user = await currentSupabaseUser();
+  if (!supabaseClient || !user) {
+    showToast("Sign in with Supabase to send beta feedback");
+    return;
+  }
+
+  const message = $("#feedbackMessage").value.trim();
+  if (!message) {
+    showToast("Write feedback before sending");
+    return;
+  }
+
+  const { error } = await supabaseClient.from("beta_feedback").insert({
+    user_id: user.id,
+    category: $("#feedbackCategory").value,
+    rating: Number($("#feedbackRating").value),
+    message,
+  });
+
+  if (error) {
+    showToast(`Feedback failed: ${error.message}`);
+    return;
+  }
+
+  $("#feedbackMessage").value = "";
+  showToast("Feedback sent. Thank you.");
+}
+
 function renderSavedScripts(items) {
   const target = $("#savedScriptsList");
   if (!target) return;
@@ -1775,6 +1805,7 @@ function bindEvents() {
   $("#refreshSystemStatusBtn").addEventListener("click", loadSystemStatus);
   $("#refreshProductsBtn").addEventListener("click", loadProducts);
   $("#addAdForm").addEventListener("submit", addAdToSupabase);
+  $("#betaFeedbackForm").addEventListener("submit", submitBetaFeedback);
   window.addEventListener("hashchange", openViewFromHash);
 
   document.body.addEventListener("click", (event) => {

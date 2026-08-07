@@ -72,6 +72,7 @@ Run these SQL files in Supabase before using manual beta access:
 ```text
 supabase/015_subscriptions.sql
 supabase/018_manual_beta_subscriptions.sql
+supabase/019_beta_feedback.sql
 ```
 
 Add `ADMIN_API_KEY` to `.env`, restart the server, then grant a plan:
