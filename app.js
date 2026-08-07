@@ -957,7 +957,8 @@ async function renderHookVariations(hook) {
       <p>2. I tried ${product} so you do not waste money guessing.</p>
       <p>3. The reason ${audience} keep switching to this is surprisingly simple.</p>
     `;
-    showToast("AI server unavailable: local variations used");
+    setBackendBanner(true);
+    showToast("Backend offline: run npm.cmd run server");
   }
 }
 
@@ -1398,6 +1399,12 @@ function renderSystemStatus() {
   `).join("");
 }
 
+function setBackendBanner(isOffline) {
+  const banner = $("#backendBanner");
+  if (!banner) return;
+  banner.classList.toggle("hidden", !isOffline);
+}
+
 async function loadSystemStatus() {
   const target = $("#systemStatusList");
   if (target) target.innerHTML = "<p>Checking backend status.</p>";
@@ -1406,9 +1413,20 @@ async function loadSystemStatus() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Health check failed");
     state.systemHealth = data;
+    setBackendBanner(false);
   } catch (error) {
     state.systemHealth = null;
-    if (target) target.innerHTML = `<p>System status unavailable: ${escapeHtml(error.message)}</p>`;
+    setBackendBanner(true);
+    if (target) {
+      target.innerHTML = `
+        <article class="status-item">
+          <span>Backend</span>
+          <strong>Offline</strong>
+          <small>Run npm.cmd run server, then refresh the page.</small>
+          <em class="status-pill danger">Check</em>
+        </article>
+      `;
+    }
     return;
   }
   renderSystemStatus();
@@ -1563,7 +1581,8 @@ async function generateScriptWithAi() {
     });
   } catch (error) {
     renderGenerator();
-    showToast(`AI failed: ${error.message}`);
+    setBackendBanner(true);
+    showToast(error.message === "Failed to fetch" ? "Backend offline: run npm.cmd run server" : `AI failed: ${error.message}`);
   }
 }
 

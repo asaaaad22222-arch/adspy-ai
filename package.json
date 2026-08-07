@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "server": "node server.js",
+    "open": "powershell -ExecutionPolicy Bypass -Command \"Start-Process 'http://127.0.0.1:3001/index.html?fresh=stable'; npm.cmd run server\"",
     "backup": "powershell -ExecutionPolicy Bypass -File scripts/backup.ps1",
     "prod:check": "powershell -ExecutionPolicy Bypass -File scripts/production-check.ps1",
     "health": "node -e \"fetch('http://127.0.0.1:3001/api/health').then(r=>r.json()).then(v=>console.log(JSON.stringify(v,null,2))).catch(e=>{console.error(e.message);process.exit(1)})\"",

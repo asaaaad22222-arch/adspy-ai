@@ -13,6 +13,14 @@ Open:
 http://127.0.0.1:3001/index.html
 ```
 
+One-command local launch:
+
+```powershell
+npm.cmd run open
+```
+
+Keep the PowerShell window open while testing.
+
 ## Local Checks
 
 ```powershell
