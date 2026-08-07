@@ -9,6 +9,7 @@
     "open": "powershell -ExecutionPolicy Bypass -File scripts/open-local.ps1",
     "doctor": "powershell -ExecutionPolicy Bypass -File scripts/doctor.ps1",
     "grant:plan": "powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1",
+    "revoke:plan": "powershell -ExecutionPolicy Bypass -File scripts/revoke-plan.ps1",
     "beta:summary": "powershell -ExecutionPolicy Bypass -File scripts/beta-summary.ps1",
     "backup": "powershell -ExecutionPolicy Bypass -File scripts/backup.ps1",
     "prod:check": "powershell -ExecutionPolicy Bypass -File scripts/production-check.ps1",

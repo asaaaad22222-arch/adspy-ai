@@ -82,6 +82,12 @@ powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1 -UserId "SUPABAS
 
 Use `Starter`, `Pro`, or `Business`.
 
+Revoke manual beta access:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/revoke-plan.ps1 -UserId "SUPABASE_USER_ID"
+```
+
 View active manual beta users:
 
 ```powershell

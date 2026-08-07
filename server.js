@@ -817,6 +817,31 @@ app.get("/api/admin/beta-summary", adminRateLimit, requireAdminKey, asyncHandler
   });
 }));
 
+app.post("/api/admin/revoke-subscription", adminRateLimit, requireAdminKey, asyncHandler(async (req, res) => {
+  const userId = cleanText(req.body.user_id);
+  if (!isUuid(userId)) {
+    res.status(400).json({ error: "user_id must be a valid Supabase user UUID" });
+    return;
+  }
+
+  await supabaseRest(`subscriptions?user_id=eq.${userId}&provider=eq.manual`, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
+      status: "inactive",
+      current_period_end: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }),
+  });
+
+  res.json({
+    ok: true,
+    user_id: userId,
+    provider: "manual",
+    status: "inactive",
+  });
+}));
+
 app.post("/api/import-ads", ingestionRateLimit, requireIngestionKey, asyncHandler(async (req, res) => {
   const userId = cleanText(req.body.user_id);
   const source = cleanText(req.body.source, "external");
