@@ -56,6 +56,10 @@ foreach ($key in $requiredLocalKeys) {
   }
 }
 
+if (-not (Has-EnvValue "ADMIN_API_KEY")) {
+  Add-Warning "ADMIN_API_KEY is missing. Manual beta plan grants will be disabled."
+}
+
 if ((Has-EnvValue "AI_PROVIDER") -and $envValues["AI_PROVIDER"].ToLowerInvariant() -eq "ollama") {
   try {
     $ollamaUrl = if (Has-EnvValue "OLLAMA_URL") { $envValues["OLLAMA_URL"] } else { "http://localhost:11434" }

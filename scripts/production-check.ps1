@@ -78,6 +78,10 @@ if (-not $paypalReady -and -not $stripeReady) {
   Add-Warning "No payment provider is configured. This is OK for demo, not for paid launch."
 }
 
+if (-not (Has-Value "ADMIN_API_KEY")) {
+  Add-Warning "ADMIN_API_KEY is missing. Manual beta plan grants will be disabled."
+}
+
 Write-Output "Production readiness check"
 Write-Output "=========================="
 

@@ -17,6 +17,7 @@ const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const ingestionApiKey = process.env.INGESTION_API_KEY;
+const adminApiKey = process.env.ADMIN_API_KEY;
 const allowDemoAi = process.env.ALLOW_DEMO_AI !== "false";
 const ollamaUrl = process.env.OLLAMA_URL || "http://localhost:11434";
 const ollamaModel = process.env.OLLAMA_MODEL || "llama3.2:1b";
@@ -138,6 +139,7 @@ function rateLimit({ key, windowMs, max }) {
 const aiRateLimit = rateLimit({ key: "ai", windowMs: 60 * 1000, max: 12 });
 const checkoutRateLimit = rateLimit({ key: "checkout", windowMs: 60 * 1000, max: 8 });
 const ingestionRateLimit = rateLimit({ key: "ingestion", windowMs: 60 * 1000, max: 20 });
+const adminRateLimit = rateLimit({ key: "admin", windowMs: 60 * 1000, max: 10 });
 
 function requireAiProviderConfigured(_req, res, next) {
   if (aiProvider === "ollama") {
@@ -328,6 +330,7 @@ async function healthPayload() {
       stripe: stripe ? "configured" : "not_configured",
     },
     ingestion: configured(ingestionApiKey) ? "configured" : "not_configured",
+    admin: configured(adminApiKey) ? "configured" : "not_configured",
     demoAi: allowDemoAi ? "enabled" : "disabled",
     aiDailyQuotas,
   };
@@ -583,6 +586,22 @@ function requireIngestionKey(req, res, next) {
   next();
 }
 
+function requireAdminKey(req, res, next) {
+  if (!adminApiKey) {
+    res.status(500).json({ error: "ADMIN_API_KEY is missing in .env" });
+    return;
+  }
+  if (!supabaseServiceRoleKey) {
+    res.status(500).json({ error: "SUPABASE_SERVICE_ROLE_KEY is missing in .env" });
+    return;
+  }
+  if (req.get("x-admin-key") !== adminApiKey) {
+    res.status(401).json({ error: "Invalid admin key" });
+    return;
+  }
+  next();
+}
+
 async function supabaseRest(path, options = {}) {
   if (!supabaseUrl) {
     throw new Error("SUPABASE_URL is missing in .env");
@@ -648,6 +667,25 @@ async function upsertStripeSubscription(subscription, fallback = {}) {
     },
     body: JSON.stringify(payload),
   });
+}
+
+async function upsertManualSubscription({ userId, plan, days }) {
+  const activeUntil = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+  await supabaseRest("subscriptions?on_conflict=user_id,provider", {
+    method: "POST",
+    headers: {
+      Prefer: "resolution=merge-duplicates,return=minimal",
+    },
+    body: JSON.stringify({
+      user_id: userId,
+      provider: "manual",
+      plan,
+      status: "active",
+      current_period_end: activeUntil,
+      updated_at: new Date().toISOString(),
+    }),
+  });
+  return activeUntil;
 }
 
 async function upsertPaypalSubscription({ userId, plan, orderId, captureId, status }) {
@@ -726,6 +764,36 @@ app.get("/api/me/ai-usage", requireActiveSubscription, asyncHandler(async (req, 
     console.warn("Persistent AI usage read failed, using memory quota:", error.message);
     res.json({ usage: currentMemoryAiQuota(req) });
   }
+}));
+
+app.post("/api/admin/grant-subscription", adminRateLimit, requireAdminKey, asyncHandler(async (req, res) => {
+  const userId = cleanText(req.body.user_id);
+  const plan = planFromBody(req.body);
+  const days = Math.min(Math.max(intValue(req.body.days || 30), 1), 365);
+
+  if (!isUuid(userId)) {
+    res.status(400).json({ error: "user_id must be a valid Supabase user UUID" });
+    return;
+  }
+  if (!plan) {
+    res.status(400).json({ error: "Unknown subscription plan" });
+    return;
+  }
+
+  const currentPeriodEnd = await upsertManualSubscription({
+    userId,
+    plan: plan.name,
+    days,
+  });
+
+  res.json({
+    ok: true,
+    user_id: userId,
+    plan: plan.name,
+    status: "active",
+    provider: "manual",
+    current_period_end: currentPeriodEnd,
+  });
 }));
 
 app.post("/api/import-ads", ingestionRateLimit, requireIngestionKey, asyncHandler(async (req, res) => {

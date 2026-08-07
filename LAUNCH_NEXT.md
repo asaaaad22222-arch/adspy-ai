@@ -65,6 +65,26 @@ Expected health:
 6. Save ads/scripts/hooks with a real Supabase user.
 7. Confirm Plans page shows payment disabled, not broken checkout.
 
+## Manual Beta Access
+
+Run these SQL files in Supabase before using manual beta access:
+
+```text
+supabase/015_subscriptions.sql
+supabase/018_manual_beta_subscriptions.sql
+```
+
+Add `ADMIN_API_KEY` to `.env`, restart the server, then grant a plan:
+
+```powershell
+Invoke-RestMethod -Method Post `
+  -Uri "http://127.0.0.1:3001/api/admin/grant-subscription" `
+  -Headers @{ "Content-Type"="application/json"; "x-admin-key"="$env:ADMIN_API_KEY" } `
+  -Body '{"user_id":"SUPABASE_USER_ID","plan":"Starter","days":30}'
+```
+
+Use `Starter`, `Pro`, or `Business`.
+
 ## Production Blocks Remaining
 
 1. Run `supabase/017_ai_usage_quotas.sql` for persistent real-user AI quotas.

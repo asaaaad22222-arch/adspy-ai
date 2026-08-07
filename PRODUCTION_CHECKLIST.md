@@ -25,6 +25,7 @@ This project is moving from prototype to secure SaaS. Use this checklist to make
 - Manual ad creation: Ad Search includes an Add Ad form that inserts into Supabase after running `supabase/008_ads_search_market.sql`.
 - YouTube Shorts: supported in ads and products after running `supabase/010_youtube_shorts_platform.sql`.
 - PayPal: backend routes exist, but the UI is disabled until real credentials are available.
+- Manual beta access: `/api/admin/grant-subscription` can grant Starter, Pro, or Business without payment when `ADMIN_API_KEY` is configured and `supabase/018_manual_beta_subscriptions.sql` has been run.
 - PayPal capture: checkout return can capture approved orders and activate 30 days of access after running `supabase/016_paypal_subscriptions.sql`.
 - Stripe: backend checkout/webhook code is kept for later, but hidden from the launch UI unless a supported legal setup is available.
 - Stripe subscriptions: webhook and `subscriptions` table are scaffolded after running `supabase/015_subscriptions.sql`.
@@ -82,6 +83,7 @@ PAYPAL_ENV=sandbox
    - Capture PayPal order after approval. Done.
    - Store subscription status in Supabase. Done for Stripe after running `supabase/015_subscriptions.sql`.
    - Lock paid features by plan. Started for AI endpoints and frontend AI actions.
+   - For beta without payments, use manual grants through `/api/admin/grant-subscription`.
 
 4. Scraping
    - Use n8n or a dedicated scraping API.
