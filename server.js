@@ -817,6 +817,34 @@ app.get("/api/admin/beta-summary", adminRateLimit, requireAdminKey, asyncHandler
   });
 }));
 
+app.get("/api/admin/users", adminRateLimit, requireAdminKey, asyncHandler(async (_req, res) => {
+  if (!supabaseUrl || !supabaseServiceRoleKey) {
+    res.status(500).json({ error: "Supabase admin config is missing in .env" });
+    return;
+  }
+
+  const response = await fetch(`${supabaseUrl}/auth/v1/admin/users?page=1&per_page=100`, {
+    headers: {
+      apikey: supabaseServiceRoleKey,
+      authorization: `Bearer ${supabaseServiceRoleKey}`,
+    },
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    res.status(502).json({ error: data?.message || data?.error || "Supabase admin users request failed" });
+    return;
+  }
+
+  const users = (data.users || []).map((user) => ({
+    id: user.id,
+    email: user.email,
+    created_at: user.created_at,
+    last_sign_in_at: user.last_sign_in_at,
+  }));
+
+  res.json({ ok: true, users });
+}));
+
 app.post("/api/admin/revoke-subscription", adminRateLimit, requireAdminKey, asyncHandler(async (req, res) => {
   const userId = cleanText(req.body.user_id);
   if (!isUuid(userId)) {

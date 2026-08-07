@@ -76,6 +76,14 @@ supabase/018_manual_beta_subscriptions.sql
 
 Add `ADMIN_API_KEY` to `.env`, restart the server, then grant a plan:
 
+List Supabase users:
+
+```powershell
+npm.cmd run admin:users
+```
+
+Grant manual beta access:
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1 -UserId "SUPABASE_USER_ID" -Plan Starter -Days 30
 ```
