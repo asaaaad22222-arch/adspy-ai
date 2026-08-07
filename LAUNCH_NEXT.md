@@ -1,0 +1,65 @@
+# AdSpy AI - Next Launch Steps
+
+## Local Run
+
+```powershell
+cd C:\Users\HP\Documents\spytool
+npm.cmd run server
+```
+
+Open:
+
+```text
+http://127.0.0.1:3001/index.html
+```
+
+## Local Checks
+
+```powershell
+npm.cmd test
+npm.cmd run health
+```
+
+## Local Backup
+
+```powershell
+npm.cmd run backup
+```
+
+The backup is saved in:
+
+```text
+C:\Users\HP\Documents\spytool\backups
+```
+
+It excludes `.env`, `.git`, `.agents`, `node_modules`, previous backups, and logs.
+
+Expected health:
+
+- `ai.provider`: `ollama`
+- `ai.ollama`: `ready`
+- `supabase.serviceRoleKey`: `configured`
+- `ingestion`: `configured`
+- `payments.paypal`: `not_configured`
+- `demoAi`: `enabled`
+
+## What To Test Now
+
+1. Continue demo.
+2. Generate scripts with different hook types.
+3. Generate Hook Finder variations.
+4. Filter Ad Search by niche, platform, and market.
+5. Filter Product Finder by niche, platform, market, engagement, and price.
+6. Save ads/scripts/hooks with a real Supabase user.
+7. Confirm Plans page shows payment disabled, not broken checkout.
+
+## Production Blocks Remaining
+
+1. Create a Git repository and backup the code.
+2. Rotate any API keys pasted during setup.
+3. Choose hosting for the Node server.
+4. Decide production AI provider: paid API or hosted Ollama.
+5. Connect Stripe or PayPal only when a real account is ready.
+6. Disable demo AI in production with `ALLOW_DEMO_AI=false`.
+7. Restrict CORS to the final domain.
+8. Add per-user usage limits by plan.

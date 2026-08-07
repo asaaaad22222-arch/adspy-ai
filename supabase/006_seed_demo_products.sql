@@ -1,0 +1,56 @@
+insert into public.products (
+  user_id,
+  product_name,
+  store_url,
+  price,
+  niche,
+  platform_source,
+  engagement,
+  trend_velocity,
+  newest_ads_count,
+  market,
+  target_audience,
+  description
+) values
+  (
+    auth.uid(),
+    'LED posture trainer',
+    'https://posturelab.store',
+    49.00,
+    'Fitness',
+    'tiktok',
+    184200,
+    94,
+    4,
+    'US',
+    'Remote workers',
+    'Wearable posture product found in short-form creative testing.'
+  ),
+  (
+    auth.uid(),
+    'Hydrogel glow patches',
+    'https://glowpatch.co',
+    24.00,
+    'Beauty',
+    'facebook',
+    96300,
+    82,
+    2,
+    'France',
+    'Skincare beginners',
+    'Beauty product with simple routine-replacement positioning.'
+  ),
+  (
+    auth.uid(),
+    'Rechargeable pet safety light',
+    'https://pawpilot.co',
+    29.00,
+    'Pet',
+    'tiktok',
+    121900,
+    89,
+    3,
+    'Canada',
+    'New pet owners',
+    'Night-walk safety accessory with social proof potential.'
+  );

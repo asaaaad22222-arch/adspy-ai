@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Ad Spy Tool - Discover Winning Ads & Products</title>
+    <meta
+      name="description"
+      content="Find winning e-commerce ads, analyze marketing hooks, and generate high-converting ad creatives using AI."
+    />
+    <link rel="stylesheet" href="styles.css?v=final-1" />
+  </head>
+  <body>
+    <div id="authShell" class="auth-shell">
+      <section class="auth-panel">
+        <div class="brand-lockup">
+          <div class="brand-mark">A</div>
+          <div>
+            <strong>AdSpy AI</strong>
+            <span>Ad intelligence workspace</span>
+          </div>
+        </div>
+
+        <form id="loginForm" class="auth-card" data-auth-view="login">
+          <h1>Sign in</h1>
+          <p class="auth-note">
+            Supabase is connected. Use a real account created with Register, or continue in demo mode.
+          </p>
+          <label>
+            Email
+            <input type="email" id="loginEmail" placeholder="you@company.com" required />
+          </label>
+          <label>
+            Password
+            <input type="password" placeholder="Your password" required />
+          </label>
+          <button class="primary-btn" type="submit">Sign in</button>
+          <button class="ghost-btn" type="button" data-demo-login>Continue demo</button>
+          <div class="auth-links">
+            <button type="button" data-open-auth="register">Create account</button>
+            <button type="button" data-open-auth="forgot">Forgot password</button>
+          </div>
+        </form>
+
+        <form class="auth-card hidden" data-auth-view="register">
+          <h1>Create account</h1>
+          <p class="auth-note">
+            Create a Supabase user. If email confirmation is enabled, check your inbox before signing in.
+          </p>
+          <label>
+            Name
+            <input type="text" value="Growth Team" required />
+          </label>
+          <label>
+            Email
+            <input type="email" value="team@brand.com" required />
+          </label>
+          <label>
+            Password
+            <input type="password" value="launchweek" required />
+          </label>
+          <button class="primary-btn" type="submit">Register</button>
+          <div class="auth-links">
+            <button type="button" data-open-auth="login">Back to login</button>
+          </div>
+        </form>
+
+        <form class="auth-card hidden" data-auth-view="forgot">
+          <h1>Reset password</h1>
+          <label>
+            Email
+            <input type="email" value="demo@adspy.ai" required />
+          </label>
+          <button class="primary-btn" type="submit">Send reset link</button>
+          <div class="auth-links">
+            <button type="button" data-open-auth="login">Back to login</button>
+          </div>
+        </form>
+      </section>
+      <section class="auth-visual" aria-label="Ad intelligence preview">
+        <div class="visual-stack">
+          <div class="mini-creative warm"></div>
+          <div class="mini-creative cool"></div>
+          <div class="mini-creative sharp"></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="appShell" class="app-shell hidden">
+      <aside class="sidebar">
+        <div class="brand-lockup compact">
+          <div class="brand-mark">A</div>
+          <strong>AdSpy AI</strong>
+        </div>
+        <nav id="nav">
+          <button class="nav-item active" data-view="dashboard">Dashboard</button>
+          <button class="nav-item" data-view="search">Ad Search</button>
+          <button class="nav-item" data-view="hookFinder">Hook Finder</button>
+          <button class="nav-item" data-view="hooks">Hook Library</button>
+          <button class="nav-item" data-view="products">Product Finder</button>
+          <button class="nav-item" data-view="generator">AI Ad Generator</button>
+          <button class="nav-item" data-view="saved">Saved Ads</button>
+          <button class="nav-item" data-view="plans">Plans</button>
+        </nav>
+        <button id="signOutBtn" class="ghost-btn">Sign out</button>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow">AI Ad Spy Tool</span>
+            <h2 id="viewTitle">Dashboard</h2>
+          </div>
+          <div class="user-chip">
+            <span id="userInitial">D</span>
+            <div>
+              <strong id="userEmail">demo@adspy.ai</strong>
+              <small id="planStatus">Demo workspace</small>
+            </div>
+          </div>
+        </header>
+
+        <section id="dashboard" class="view active">
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span>Trending Ads</span>
+              <strong id="metricTrendingAds">0</strong>
+              <small id="metricTrendingNote">Score 80+</small>
+            </article>
+            <article class="metric-card">
+              <span>Top Hooks</span>
+              <strong id="metricTopHooks">0</strong>
+              <small id="metricHookNote">Hook types detected</small>
+            </article>
+            <article class="metric-card">
+              <span>Top Products</span>
+              <strong id="metricTopProducts">0</strong>
+              <small id="metricProductNote">Loaded products</small>
+            </article>
+            <article class="metric-card">
+              <span>Avg Winning Score</span>
+              <strong id="metricAvgScore">0</strong>
+              <small id="metricScoreNote">No ads yet</small>
+            </article>
+          </div>
+          <div class="content-grid">
+            <section>
+              <div class="section-head">
+                <h3>Trending Ads</h3>
+                <button class="text-btn" data-jump="search">View all</button>
+              </div>
+              <div id="trendingAds" class="ad-grid"></div>
+            </section>
+            <section class="insight-panel">
+              <h3>Ad Performance Insights</h3>
+              <div id="insightList" class="insight-list"></div>
+            </section>
+          </div>
+          <section class="import-panel">
+            <div class="section-head">
+              <h3>Import Jobs</h3>
+              <button id="refreshImportJobsBtn" class="text-btn" type="button">Refresh</button>
+            </div>
+            <div id="importJobList" class="import-job-list">
+              <p>Sign in with Supabase to monitor imports.</p>
+            </div>
+          </section>
+          <section class="seo-section">
+            <h2>AI Ad Spy Tool</h2>
+            <p>
+              Discover high-performing ecommerce ads, compare hooks and angles, and turn
+              proven market signals into better creative briefs.
+            </p>
+            <h2>How to Find Winning Ads</h2>
+            <ol>
+              <li>Discover trending ads</li>
+              <li>Analyze marketing hooks</li>
+              <li>Identify winning products</li>
+              <li>Generate better ads with AI</li>
+            </ol>
+            <h2>Who Is This Tool For?</h2>
+            <div class="audience-list">
+              <span>Dropshippers</span>
+              <span>Media buyers</span>
+              <span>E-commerce brands</span>
+              <span>Marketing agencies</span>
+            </div>
+          </section>
+        </section>
+
+        <section id="search" class="view">
+          <div class="filters">
+            <select id="platformFilter" aria-label="Platform">
+              <option value="">All platforms</option>
+              <option>Facebook</option>
+              <option>TikTok</option>
+              <option>Instagram</option>
+              <option>YouTube Shorts</option>
+            </select>
+            <select id="nicheFilter" aria-label="Niche">
+              <option value="">All niches</option>
+              <option>Beauty</option>
+              <option>Fitness</option>
+              <option>Home</option>
+              <option>Pet</option>
+              <option>Fashion</option>
+              <option>Gadgets</option>
+              <option>Wellness</option>
+              <option>Parenting</option>
+              <option>Automotive</option>
+              <option>Travel</option>
+            </select>
+            <select id="adMarketFilter" aria-label="Ad market">
+              <option value="">All markets</option>
+              <option>US</option>
+              <option>France</option>
+              <option>Morocco</option>
+              <option>UK</option>
+              <option>Canada</option>
+              <option>Germany</option>
+              <option>Spain</option>
+            </select>
+            <select id="creativeFilter" aria-label="Creative type">
+              <option value="">All creative types</option>
+              <option>Video</option>
+              <option>Image</option>
+              <option>Carousel</option>
+            </select>
+            <input id="advertiserFilter" type="search" placeholder="Advertiser" />
+            <input id="engagementFilter" type="number" min="0" placeholder="Min engagement" />
+          </div>
+          <form id="addAdForm" class="form-panel add-ad-panel">
+            <div class="section-head">
+              <h3>Add Ad</h3>
+              <span class="result-count">Supabase</span>
+            </div>
+            <div class="add-ad-grid">
+              <label>
+                Platform
+                <select id="newAdPlatform" required>
+                  <option>TikTok</option>
+                  <option>Facebook</option>
+                  <option>Instagram</option>
+                  <option>YouTube Shorts</option>
+                </select>
+              </label>
+              <label>
+                Creative
+                <select id="newAdCreative" required>
+                  <option>Video</option>
+                  <option>Image</option>
+                  <option>Carousel</option>
+                </select>
+              </label>
+              <label>Market <input id="newAdMarket" value="US" required /></label>
+              <label>Niche <input id="newAdNiche" value="Fitness" required /></label>
+              <label>Advertiser <input id="newAdAdvertiser" value="New Brand" required /></label>
+              <label>Ad URL <input id="newAdUrl" value="https://example.com/ad" required /></label>
+              <label>Product <input id="newAdProduct" value="New product" /></label>
+              <label>Audience <input id="newAdAudience" value="Remote workers" /></label>
+              <label>
+                Hook type
+                <select id="newAdHookType">
+                  <option>Curiosity</option>
+                  <option>Problem</option>
+                  <option>Emotional</option>
+                  <option>Benefit</option>
+                  <option>Social proof</option>
+                  <option>Urgency</option>
+                </select>
+              </label>
+              <label>Hook <input id="newAdHook" value="This product solves a daily problem most people ignore" /></label>
+              <label>Engagement <input id="newAdEngagement" type="number" min="0" value="10000" /></label>
+              <label>Winning score <input id="newAdScore" type="number" min="0" max="100" value="75" /></label>
+            </div>
+            <button class="primary-btn" type="submit">Save ad to Supabase</button>
+          </form>
+          <div id="adResults" class="ad-grid"></div>
+        </section>
+
+        <section id="hookFinder" class="view">
+          <div class="finder-layout">
+            <div class="form-panel">
+              <h3>Hook Finder</h3>
+              <label>
+                Platform
+                <select id="hookPlatform">
+                  <option value="">All platforms</option>
+                  <option>TikTok</option>
+                  <option>Instagram Reels</option>
+                  <option>YouTube Shorts</option>
+                  <option>Facebook Ads</option>
+                </select>
+              </label>
+              <label>
+                Niche
+                <input id="hookNiche" value="Fitness" list="nicheSuggestions" />
+              </label>
+              <div class="suggestion-group">
+                <span>Niche suggestions</span>
+                <div id="hookNicheChips" class="suggestion-chips"></div>
+              </div>
+              <label>
+                Target audience
+                <input id="hookAudience" value="Remote workers" list="audienceSuggestions" />
+              </label>
+              <div class="suggestion-group">
+                <span>Audience suggestions</span>
+                <div id="hookAudienceChips" class="suggestion-chips"></div>
+              </div>
+              <label>
+                Hook type
+                <select id="hookTypeFilter">
+                  <option value="">All hook types</option>
+                  <option>Curiosity</option>
+                  <option>Problem</option>
+                  <option>Fear</option>
+                  <option>Desire</option>
+                  <option>Social proof</option>
+                  <option>Urgency</option>
+                  <option>Contrarian</option>
+                  <option>Before/after</option>
+                  <option>Mistake</option>
+                </select>
+              </label>
+              <button id="findHooksBtn" class="primary-btn" type="button">Find hooks</button>
+            </div>
+            <div>
+              <div class="section-head">
+                <h3>Winning Hook Ideas</h3>
+                <span id="hookResultCount" class="result-count">0 results</span>
+              </div>
+              <div id="hookFinderResults" class="hook-results"></div>
+            </div>
+          </div>
+          <aside id="hookVariationPanel" class="checkout-panel hook-variation-panel">
+            <div>
+              <span class="eyebrow">Variations</span>
+              <h3>Choose a hook to generate angles</h3>
+              <p>Use winning short-form structures, then adapt the promise to your product and audience.</p>
+            </div>
+            <div id="hookVariationList" class="checkout-summary">
+              <span>No hook selected</span>
+            </div>
+          </aside>
+        </section>
+
+        <section id="breakdown" class="view">
+          <button class="back-btn" data-jump="search">Back to search</button>
+          <div id="breakdownContent"></div>
+        </section>
+
+        <section id="hooks" class="view">
+          <div id="hookLibrary" class="library-grid"></div>
+        </section>
+
+        <section id="products" class="view">
+          <div class="section-head">
+            <h3>Product Finder</h3>
+            <div class="section-actions">
+              <button id="refreshProductsBtn" class="text-btn" type="button">Refresh</button>
+              <select id="productSort" aria-label="Sort products">
+                <option value="engagement">Engagement</option>
+                <option value="trend">Trend velocity</option>
+                <option value="newest">Newest ads</option>
+              </select>
+            </div>
+          </div>
+          <div class="filters product-filters">
+            <select id="productNicheFilter" aria-label="Product niche">
+              <option value="">All niches</option>
+              <option>Beauty</option>
+              <option>Fitness</option>
+              <option>Home</option>
+              <option>Pet</option>
+              <option>Fashion</option>
+              <option>Gadgets</option>
+              <option>Wellness</option>
+            </select>
+            <select id="productPlatformFilter" aria-label="Product platform">
+              <option value="">All platforms</option>
+              <option>TikTok</option>
+              <option>Facebook</option>
+              <option>Instagram</option>
+              <option>YouTube Shorts</option>
+              <option>Shopify</option>
+            </select>
+            <select id="productMarketFilter" aria-label="Product market">
+              <option value="">All markets</option>
+              <option>US</option>
+              <option>France</option>
+              <option>Morocco</option>
+              <option>UK</option>
+              <option>Canada</option>
+              <option>Germany</option>
+              <option>Spain</option>
+            </select>
+            <input id="productEngagementFilter" type="number" min="0" placeholder="Min engagement" />
+            <input id="productPriceFilter" type="number" min="0" placeholder="Max price" />
+          </div>
+          <div id="productGrid" class="product-grid"></div>
+        </section>
+
+        <section id="generator" class="view">
+          <form id="generatorForm" class="generator-layout">
+            <div class="form-panel">
+              <h3>AI Ad Script Generator</h3>
+              <label>Product <input id="genProduct" value="LED posture trainer" /></label>
+              <label>
+                Niche
+                <input id="genNiche" value="Fitness" list="nicheSuggestions" />
+              </label>
+              <div class="suggestion-group" aria-label="Niche suggestions">
+                <span>Niche ideas</span>
+                <div id="nicheChips" class="suggestion-chips"></div>
+              </div>
+              <label>
+                Target audience
+                <input id="genAudience" value="Remote workers" list="audienceSuggestions" />
+              </label>
+              <div class="suggestion-group" aria-label="Target audience suggestions">
+                <span>Audience ideas</span>
+                <div id="audienceChips" class="suggestion-chips"></div>
+              </div>
+              <label>
+                Hook type
+                <select id="genHook">
+                  <option>Curiosity</option>
+                  <option>Problem</option>
+                  <option>Emotional</option>
+                  <option>Benefit</option>
+                  <option>Social proof</option>
+                  <option>Urgency</option>
+                </select>
+              </label>
+              <button class="primary-btn" type="submit">Generate script</button>
+            </div>
+            <datalist id="nicheSuggestions"></datalist>
+            <datalist id="audienceSuggestions"></datalist>
+            <article id="generatedScript" class="script-card"></article>
+            <aside class="script-card saved-script-panel">
+              <div class="section-head">
+                <h3>Saved AI Scripts</h3>
+                <button id="refreshScriptsBtn" class="text-btn" type="button">Refresh</button>
+              </div>
+              <div id="savedScriptsList" class="saved-scripts-list">
+                <p>Sign in with Supabase to load saved scripts.</p>
+              </div>
+            </aside>
+          </form>
+        </section>
+
+        <section id="saved" class="view">
+          <div id="savedAds" class="ad-grid"></div>
+        </section>
+
+        <section id="plans" class="view">
+          <div class="plans-grid">
+            <article class="plan-card" data-plan="Starter" data-price="39">
+              <h3>Starter</h3>
+              <strong>$39/month</strong>
+              <p>Limited ad searches and limited AI analysis.</p>
+              <div class="payment-actions">
+                <button class="payment-disabled-btn" type="button" disabled>Payment soon</button>
+              </div>
+            </article>
+            <article class="plan-card featured" data-plan="Pro" data-price="79">
+              <span class="plan-label">Most chosen</span>
+              <h3>Pro</h3>
+              <strong>$79/month</strong>
+              <p>Full ad database and AI insights.</p>
+              <div class="payment-actions">
+                <button class="payment-disabled-btn" type="button" disabled>Payment soon</button>
+              </div>
+            </article>
+            <article class="plan-card" data-plan="Business" data-price="149">
+              <h3>Business</h3>
+              <strong>$149/month</strong>
+              <p>Unlimited access and API access.</p>
+              <div class="payment-actions">
+                <button class="payment-disabled-btn" type="button" disabled>Payment soon</button>
+              </div>
+            </article>
+          </div>
+          <aside id="checkoutPanel" class="checkout-panel">
+            <div>
+              <span class="eyebrow">Launch access</span>
+              <h3>Payments are not connected yet</h3>
+              <p>
+                The product is ready for demo and internal testing. Connect a payment provider
+                only when you are ready to accept real customers.
+              </p>
+            </div>
+            <div id="checkoutSummary" class="checkout-summary">
+              <span>Demo-ready</span>
+              <strong>Payment disabled</strong>
+              <p>Use demo mode to test the SaaS without checkout errors.</p>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js?v=final-1"></script>
+    <script src="app.js?v=final-1"></script>
+  </body>
+</html>
