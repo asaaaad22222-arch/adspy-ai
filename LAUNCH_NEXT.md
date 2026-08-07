@@ -57,13 +57,13 @@ Expected health:
 
 ## Production Blocks Remaining
 
-1. Create a Git repository and backup the code.
+1. Run `supabase/017_ai_usage_quotas.sql` for persistent real-user AI quotas.
 2. Rotate any API keys pasted during setup.
 3. Choose hosting for the Node server.
 4. Decide production AI provider: paid API or hosted Ollama.
 5. Connect Stripe or PayPal only when a real account is ready.
 6. Disable demo AI in production with `ALLOW_DEMO_AI=false`.
 7. Restrict CORS to the final domain.
-8. Add per-user usage limits by plan.
+8. Move demo/local-only settings out of production `.env`.
 
 `npm.cmd run prod:check` should fail locally because demo mode and localhost URLs are intentionally enabled for development. It should pass only after production domain, CORS, payment or launch mode, and demo restrictions are finalized.

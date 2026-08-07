@@ -13,7 +13,7 @@ This project is moving from prototype to secure SaaS. Use this checklist to make
 - OpenAI paid access: backend blocks AI generation unless the user is demo or has an active subscription.
 - Local AI fallback: backend can use Ollama through `OLLAMA_URL` and `OLLAMA_MODEL` when OpenAI is unavailable.
 - Sensitive backend endpoints: protected by basic in-memory rate limits for AI, checkout, and ingestion.
-- AI usage quotas: daily in-memory limits are enforced by plan for Demo, Starter, Pro, and Business.
+- AI usage quotas: daily limits are enforced by plan. Demo uses memory; real users can use Supabase persistence after running `supabase/017_ai_usage_quotas.sql`.
 - Generated AI scripts: saved to Supabase when the user is signed in.
 - Hook Finder results: can be saved to the Supabase hook library after running `supabase/003_hooks_library.sql`.
 - Saved Ads: can be stored per user after running `supabase/004_saved_ads.sql`.
@@ -72,7 +72,7 @@ PAYPAL_ENV=sandbox
    - Use Ollama only as a local/dev fallback, not as a production SLA unless hosted deliberately.
    - Store generated scripts in Supabase.
    - Add structured JSON output for more reliable rendering.
-   - Add per-user rate limits. Started with daily in-memory plan quotas; move to Supabase or Redis before multi-server production.
+   - Add per-user rate limits. Daily plan quotas are available; run `supabase/017_ai_usage_quotas.sql` before relying on persistent real-user usage.
 
 3. Payments
    - Create Stripe checkout endpoint. Done.

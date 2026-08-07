@@ -181,7 +181,13 @@ function dailyResetAt() {
   return reset.getTime();
 }
 
-function consumeAiQuota(req, res) {
+function applyQuotaHeaders(res, quota) {
+  res.set("x-ai-quota-limit", String(quota.limit));
+  res.set("x-ai-quota-remaining", String(Math.max(quota.remaining, 0)));
+  res.set("x-ai-quota-reset", quota.resetAt);
+}
+
+function consumeMemoryAiQuota(req, res) {
   const plan = req.subscription?.plan || (req.user?.demo ? "Demo" : "Starter");
   const limit = aiQuotaForPlan(plan);
   const key = `${req.user?.id || req.ip}:${plan}`;
@@ -194,19 +200,66 @@ function consumeAiQuota(req, res) {
   }
 
   if (current.count >= limit) {
-    res.set("x-ai-quota-limit", String(limit));
-    res.set("x-ai-quota-remaining", "0");
-    res.set("x-ai-quota-reset", new Date(current.resetAt).toISOString());
+    applyQuotaHeaders(res, {
+      limit,
+      remaining: 0,
+      resetAt: new Date(current.resetAt).toISOString(),
+    });
     res.status(429).json({ error: `Daily AI quota reached for ${plan} plan`, limit, remaining: 0 });
     return false;
   }
 
   current.count += 1;
   aiUsageBuckets.set(key, current);
-  res.set("x-ai-quota-limit", String(limit));
-  res.set("x-ai-quota-remaining", String(Math.max(limit - current.count, 0)));
-  res.set("x-ai-quota-reset", new Date(current.resetAt).toISOString());
+  applyQuotaHeaders(res, {
+    limit,
+    remaining: Math.max(limit - current.count, 0),
+    resetAt: new Date(current.resetAt).toISOString(),
+  });
   return true;
+}
+
+async function consumePersistentAiQuota(req, res) {
+  const plan = req.subscription?.plan || "Starter";
+  const limit = aiQuotaForPlan(plan);
+  const result = await supabaseRest("rpc/consume_ai_quota", {
+    method: "POST",
+    body: JSON.stringify({
+      p_user_id: req.user.id,
+      p_plan: plan,
+      p_limit: limit,
+    }),
+  });
+  const quota = Array.isArray(result) ? result[0] : result;
+  const resetAt = quota.resetAt || quota.resetat || new Date(dailyResetAt()).toISOString();
+
+  applyQuotaHeaders(res, {
+    limit: quota.limit ?? limit,
+    remaining: quota.remaining ?? 0,
+    resetAt,
+  });
+
+  if (!quota.allowed) {
+    res.status(429).json({
+      error: `Daily AI quota reached for ${plan} plan`,
+      limit: quota.limit ?? limit,
+      remaining: 0,
+    });
+    return false;
+  }
+
+  return true;
+}
+
+async function consumeAiQuota(req, res) {
+  if (req.user?.demo) return consumeMemoryAiQuota(req, res);
+
+  try {
+    return await consumePersistentAiQuota(req, res);
+  } catch (error) {
+    console.warn("Persistent AI quota failed, using memory quota:", error.message);
+    return consumeMemoryAiQuota(req, res);
+  }
 }
 
 async function healthPayload() {
@@ -771,7 +824,7 @@ app.post("/api/generate-script", aiRateLimit, requireAiProviderConfigured, requi
     res.status(400).json({ error: `Missing required field(s): ${missing.join(", ")}` });
     return;
   }
-  if (!consumeAiQuota(req, res)) return;
+  if (!(await consumeAiQuota(req, res))) return;
 
   const product = cleanText(req.body.product);
   const niche = cleanText(req.body.niche);
@@ -835,7 +888,7 @@ app.post("/api/generate-hook-variations", aiRateLimit, requireAiProviderConfigur
     res.status(400).json({ error: `Missing required field(s): ${missing.join(", ")}` });
     return;
   }
-  if (!consumeAiQuota(req, res)) return;
+  if (!(await consumeAiQuota(req, res))) return;
 
   const hook = cleanText(req.body.hook);
   const niche = cleanText(req.body.niche);
