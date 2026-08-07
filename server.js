@@ -187,9 +187,32 @@ function applyQuotaHeaders(res, quota) {
   res.set("x-ai-quota-reset", quota.resetAt);
 }
 
-function consumeMemoryAiQuota(req, res) {
+function currentMemoryAiQuota(req) {
   const plan = req.subscription?.plan || (req.user?.demo ? "Demo" : "Starter");
   const limit = aiQuotaForPlan(plan);
+  const key = `${req.user?.id || req.ip}:${plan}`;
+  const now = Date.now();
+  const current = aiUsageBuckets.get(key) || { count: 0, resetAt: dailyResetAt() };
+
+  if (current.resetAt <= now) {
+    current.count = 0;
+    current.resetAt = dailyResetAt();
+    aiUsageBuckets.set(key, current);
+  }
+
+  return {
+    plan,
+    limit,
+    used: current.count,
+    remaining: Math.max(limit - current.count, 0),
+    resetAt: new Date(current.resetAt).toISOString(),
+    persisted: false,
+  };
+}
+
+function consumeMemoryAiQuota(req, res) {
+  const quota = currentMemoryAiQuota(req);
+  const { plan, limit } = quota;
   const key = `${req.user?.id || req.ip}:${plan}`;
   const now = Date.now();
   const current = aiUsageBuckets.get(key) || { count: 0, resetAt: dailyResetAt() };
@@ -217,6 +240,25 @@ function consumeMemoryAiQuota(req, res) {
     resetAt: new Date(current.resetAt).toISOString(),
   });
   return true;
+}
+
+async function currentPersistentAiQuota(req) {
+  const plan = req.subscription?.plan || "Starter";
+  const limit = aiQuotaForPlan(plan);
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = await supabaseRest(
+    `ai_usage_daily?user_id=eq.${req.user.id}&usage_date=eq.${today}&select=count,plan&limit=1`,
+    { method: "GET" },
+  );
+  const used = Number(rows?.[0]?.count || 0);
+  return {
+    plan,
+    limit,
+    used,
+    remaining: Math.max(limit - used, 0),
+    resetAt: new Date(dailyResetAt()).toISOString(),
+    persisted: true,
+  };
 }
 
 async function consumePersistentAiQuota(req, res) {
@@ -670,6 +712,20 @@ app.get("/api/me/subscription", requireRealUser, asyncHandler(async (req, res) =
       current_period_end: null,
     },
   });
+}));
+
+app.get("/api/me/ai-usage", requireActiveSubscription, asyncHandler(async (req, res) => {
+  if (req.user?.demo) {
+    res.json({ usage: currentMemoryAiQuota(req) });
+    return;
+  }
+
+  try {
+    res.json({ usage: await currentPersistentAiQuota(req) });
+  } catch (error) {
+    console.warn("Persistent AI usage read failed, using memory quota:", error.message);
+    res.json({ usage: currentMemoryAiQuota(req) });
+  }
 }));
 
 app.post("/api/import-ads", ingestionRateLimit, requireIngestionKey, asyncHandler(async (req, res) => {

@@ -14,6 +14,7 @@ This project is moving from prototype to secure SaaS. Use this checklist to make
 - Local AI fallback: backend can use Ollama through `OLLAMA_URL` and `OLLAMA_MODEL` when OpenAI is unavailable.
 - Sensitive backend endpoints: protected by basic in-memory rate limits for AI, checkout, and ingestion.
 - AI usage quotas: daily limits are enforced by plan. Demo uses memory; real users can use Supabase persistence after running `supabase/017_ai_usage_quotas.sql`.
+- AI usage visibility: `/api/me/ai-usage` exposes the current limit, used count, remaining count, reset time, and persistence mode.
 - Generated AI scripts: saved to Supabase when the user is signed in.
 - Hook Finder results: can be saved to the Supabase hook library after running `supabase/003_hooks_library.sql`.
 - Saved Ads: can be stored per user after running `supabase/004_saved_ads.sql`.

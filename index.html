@@ -8,7 +8,7 @@
       name="description"
       content="Find winning e-commerce ads, analyze marketing hooks, and generate high-converting ad creatives using AI."
     />
-    <link rel="stylesheet" href="styles.css?v=quota-1" />
+    <link rel="stylesheet" href="styles.css?v=usage-1" />
   </head>
   <body>
     <div id="authShell" class="auth-shell">
@@ -443,6 +443,10 @@
                 </select>
               </label>
               <button class="primary-btn" type="submit">Generate script</button>
+              <div id="aiUsagePanel" class="ai-usage-panel">
+                <span>AI quota</span>
+                <strong>Checking access</strong>
+              </div>
             </div>
             <datalist id="nicheSuggestions"></datalist>
             <datalist id="audienceSuggestions"></datalist>
@@ -512,7 +516,7 @@
 
     <div id="toast" class="toast" role="status"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="config.js?v=quota-1"></script>
-    <script src="app.js?v=quota-1"></script>
+    <script src="config.js?v=usage-1"></script>
+    <script src="app.js?v=usage-1"></script>
   </body>
 </html>

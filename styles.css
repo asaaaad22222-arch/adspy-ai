@@ -785,6 +785,32 @@ select:focus {
   font-weight: 900;
 }
 
+.ai-usage-panel {
+  display: grid;
+  gap: 4px;
+  border: 1px solid rgba(212, 178, 94, .24);
+  border-radius: 6px;
+  padding: 12px;
+  background: rgba(212, 178, 94, .09);
+}
+
+.ai-usage-panel span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+
+.ai-usage-panel strong {
+  font-size: 15px;
+}
+
+.ai-usage-panel small {
+  color: var(--muted);
+  line-height: 1.4;
+}
+
 .card-actions {
   display: flex;
   gap: 8px;

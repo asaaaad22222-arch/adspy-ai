@@ -266,6 +266,7 @@ const state = {
   activeView: "dashboard",
   importJobs: [],
   systemHealth: null,
+  aiUsage: null,
   subscription: { plan: "Demo", status: "demo" },
 };
 
@@ -358,6 +359,7 @@ function applySession(session) {
   loadProducts();
   loadImportJobs();
   loadSubscription();
+  loadAiUsage();
 }
 
 async function loadSubscription() {
@@ -783,6 +785,55 @@ function quotaBadgeFromResponse(response) {
   return `<small class="quota-badge">${escapeHtml(remaining)} of ${escapeHtml(limit)} AI generations left today</small>`;
 }
 
+function updateAiUsageFromResponse(response) {
+  const limit = response.headers.get("x-ai-quota-limit");
+  const remaining = response.headers.get("x-ai-quota-remaining");
+  const resetAt = response.headers.get("x-ai-quota-reset");
+  if (!limit || remaining === null) return;
+  state.aiUsage = {
+    plan: state.subscription.plan || "Demo",
+    limit: Number(limit),
+    remaining: Number(remaining),
+    used: Math.max(Number(limit) - Number(remaining), 0),
+    resetAt,
+  };
+  renderAiUsage();
+}
+
+function renderAiUsage() {
+  const target = $("#aiUsagePanel");
+  if (!target) return;
+
+  const usage = state.aiUsage;
+  if (!usage) {
+    target.innerHTML = `
+      <span>AI quota</span>
+      <strong>${escapeHtml(state.subscription.plan || "Demo")} access</strong>
+      <small>Generate once or refresh the dashboard to sync usage.</small>
+    `;
+    return;
+  }
+
+  target.innerHTML = `
+    <span>AI quota</span>
+    <strong>${escapeHtml(String(usage.remaining))} of ${escapeHtml(String(usage.limit))} left today</strong>
+    <small>${escapeHtml(usage.plan || state.subscription.plan || "Demo")} plan${usage.persisted ? " · persisted" : " · local counter"}</small>
+  `;
+}
+
+async function loadAiUsage() {
+  try {
+    const headers = await aiRequestHeaders();
+    const response = await fetch(`${aiServerUrl}/api/me/ai-usage`, { headers });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "AI usage load failed");
+    state.aiUsage = data.usage || null;
+  } catch (_error) {
+    state.aiUsage = null;
+  }
+  renderAiUsage();
+}
+
 function plainGeneratedScriptText(text, meta) {
   return [
     `Product: ${meta.product}`,
@@ -891,6 +942,7 @@ async function renderHookVariations(hook) {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "AI server error");
     const quotaBadge = quotaBadgeFromResponse(response);
+    updateAiUsageFromResponse(response);
     $("#hookVariationList").innerHTML = `
       <span>${hook.type} variations</span>
       <strong>${hook.text}</strong>
@@ -1495,6 +1547,7 @@ async function generateScriptWithAi() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "AI server error");
     const quotaBadge = quotaBadgeFromResponse(response);
+    updateAiUsageFromResponse(response);
     $("#generatedScript").innerHTML = `
       <h3>${hook} script</h3>
       <small class="ai-provider-badge">${data.provider === "ollama" ? "Ollama local AI" : "OpenAI"}</small>
@@ -1723,12 +1776,14 @@ async function init() {
   renderSuggestions();
   renderSaved();
   renderGenerator();
+  renderAiUsage();
   loadSavedScripts();
   loadSavedAds();
   loadAds();
   loadProducts();
   loadImportJobs();
   loadSystemStatus();
+  loadAiUsage();
   openViewFromHash();
   if (supabaseClient) {
     const { data } = await supabaseClient.auth.getSession();
