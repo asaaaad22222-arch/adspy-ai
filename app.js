@@ -383,6 +383,7 @@ async function loadSubscription() {
   }
 
   setAuthVisible(Boolean(state.userId));
+  renderPlanAccess();
 }
 
 function hasActiveAccess() {
@@ -1601,6 +1602,51 @@ async function aiRequestHeaders() {
 
   headers["x-demo-mode"] = "true";
   return headers;
+}
+
+function renderPlanAccess() {
+  const summary = $("#checkoutSummary");
+  if (!summary) return;
+
+  const subscription = state.subscription || {};
+  const isManualBeta = subscription.provider === "manual" && subscription.status === "active";
+  const isActivePaid = ["paypal", "stripe"].includes(subscription.provider) && subscription.status === "active";
+  const periodEnd = subscription.current_period_end
+    ? new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(subscription.current_period_end))
+    : null;
+
+  if (isManualBeta) {
+    summary.innerHTML = `
+      <span>Beta access active</span>
+      <strong>${escapeHtml(subscription.plan || "Starter")} plan</strong>
+      <p>Manual beta access${periodEnd ? ` until ${escapeHtml(periodEnd)}` : ""}. Payment is not required for this tester.</p>
+    `;
+    return;
+  }
+
+  if (isActivePaid) {
+    summary.innerHTML = `
+      <span>Subscription active</span>
+      <strong>${escapeHtml(subscription.plan || "Active")} plan</strong>
+      <p>${escapeHtml(subscription.provider)} access${periodEnd ? ` until ${escapeHtml(periodEnd)}` : ""}.</p>
+    `;
+    return;
+  }
+
+  if (subscription.plan === "Demo") {
+    summary.innerHTML = `
+      <span>Demo-ready</span>
+      <strong>Demo access active</strong>
+      <p>Use demo mode to test the SaaS without checkout errors.</p>
+    `;
+    return;
+  }
+
+  summary.innerHTML = `
+    <span>Launch access</span>
+    <strong>Payment disabled</strong>
+    <p>Ask the admin for beta access or connect payments later.</p>
+  `;
 }
 
 async function startCheckout(plan, price, provider) {
