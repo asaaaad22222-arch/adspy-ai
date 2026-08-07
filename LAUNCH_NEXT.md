@@ -77,10 +77,7 @@ supabase/018_manual_beta_subscriptions.sql
 Add `ADMIN_API_KEY` to `.env`, restart the server, then grant a plan:
 
 ```powershell
-Invoke-RestMethod -Method Post `
-  -Uri "http://127.0.0.1:3001/api/admin/grant-subscription" `
-  -Headers @{ "Content-Type"="application/json"; "x-admin-key"="$env:ADMIN_API_KEY" } `
-  -Body '{"user_id":"SUPABASE_USER_ID","plan":"Starter","days":30}'
+powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1 -UserId "SUPABASE_USER_ID" -Plan Starter -Days 30
 ```
 
 Use `Starter`, `Pro`, or `Business`.
