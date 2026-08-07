@@ -4,7 +4,8 @@
 
 ```powershell
 cd C:\Users\HP\Documents\spytool
-npm.cmd run server
+npm.cmd run doctor
+npm.cmd run open
 ```
 
 Open:
@@ -13,10 +14,10 @@ Open:
 http://127.0.0.1:3001/index.html
 ```
 
-One-command local launch:
+Alternative manual launch:
 
 ```powershell
-npm.cmd run open
+npm.cmd run server
 ```
 
 Keep the PowerShell window open while testing.
@@ -27,6 +28,7 @@ Keep the PowerShell window open while testing.
 npm.cmd test
 npm.cmd run health
 npm.cmd run prod:check
+npm.cmd run doctor
 ```
 
 ## Local Backup
