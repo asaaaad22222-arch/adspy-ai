@@ -8,7 +8,7 @@
       name="description"
       content="Find winning e-commerce ads, analyze marketing hooks, and generate high-converting ad creatives using AI."
     />
-    <link rel="stylesheet" href="styles.css?v=final-1" />
+    <link rel="stylesheet" href="styles.css?v=status-1" />
   </head>
   <body>
     <div id="authShell" class="auth-shell">
@@ -156,6 +156,15 @@
               <div id="insightList" class="insight-list"></div>
             </section>
           </div>
+          <section class="import-panel">
+            <div class="section-head">
+              <h3>System Status</h3>
+              <button id="refreshSystemStatusBtn" class="text-btn" type="button">Refresh</button>
+            </div>
+            <div id="systemStatusList" class="system-status-list">
+              <p>Loading system status.</p>
+            </div>
+          </section>
           <section class="import-panel">
             <div class="section-head">
               <h3>Import Jobs</h3>
@@ -503,7 +512,7 @@
 
     <div id="toast" class="toast" role="status"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="config.js?v=final-1"></script>
-    <script src="app.js?v=final-1"></script>
+    <script src="config.js?v=status-1"></script>
+    <script src="app.js?v=status-1"></script>
   </body>
 </html>

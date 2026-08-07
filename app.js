@@ -265,6 +265,7 @@ const state = {
   userEmail: localStorage.getItem("adspyEmail") || "demo@adspy.ai",
   activeView: "dashboard",
   importJobs: [],
+  systemHealth: null,
   subscription: { plan: "Demo", status: "demo" },
 };
 
@@ -1263,7 +1264,93 @@ function renderDashboard() {
     : [...ads].sort((a, b) => b.score - a.score).slice(0, 2);
   renderAds("#trendingAds", featuredAds);
   $("#insightList").innerHTML = buildDashboardInsights().map((item) => `<div class="insight-item">${escapeHtml(item)}</div>`).join("");
+  renderSystemStatus();
   renderImportJobs();
+}
+
+function statusLevel(value) {
+  if (["ready", "configured", "enabled"].includes(value)) return "";
+  if (["not_configured", "model_missing", "disabled"].includes(value)) return " warning";
+  return " danger";
+}
+
+function statusText(value) {
+  return String(value || "unknown").replace(/_/g, " ");
+}
+
+function renderSystemStatus() {
+  const target = $("#systemStatusList");
+  if (!target) return;
+
+  const health = state.systemHealth;
+  if (!health) {
+    target.innerHTML = "<p>System status not loaded yet.</p>";
+    return;
+  }
+
+  const items = [
+    {
+      label: "AI",
+      value: `${statusText(health.ai?.provider)} / ${statusText(health.ai?.ollama)}`,
+      detail: `Model ${health.ai?.ollamaModel || "unknown"}`,
+      level: statusLevel(health.ai?.ollama),
+    },
+    {
+      label: "Supabase",
+      value: statusText(health.supabase?.serviceRoleKey),
+      detail: `Auth ${statusText(health.supabase?.anonKey)}`,
+      level: statusLevel(health.supabase?.serviceRoleKey),
+    },
+    {
+      label: "Daily AI Quota",
+      value: `Demo ${health.aiDailyQuotas?.Demo || 0}`,
+      detail: `Starter ${health.aiDailyQuotas?.Starter || 0}, Pro ${health.aiDailyQuotas?.Pro || 0}`,
+      level: "",
+    },
+    {
+      label: "Ingestion",
+      value: statusText(health.ingestion),
+      detail: "Ads and products import API",
+      level: statusLevel(health.ingestion),
+    },
+    {
+      label: "Payments",
+      value: statusText(health.payments?.paypal),
+      detail: `Stripe ${statusText(health.payments?.stripe)}`,
+      level: " warning",
+    },
+    {
+      label: "Demo AI",
+      value: statusText(health.demoAi),
+      detail: "Local testing access",
+      level: statusLevel(health.demoAi),
+    },
+  ];
+
+  target.innerHTML = items.map((item) => `
+    <article class="status-item">
+      <span>${escapeHtml(item.label)}</span>
+      <strong>${escapeHtml(item.value)}</strong>
+      <small>${escapeHtml(item.detail)}</small>
+      <em class="status-pill${item.level}">${item.level.includes("danger") ? "Check" : item.level.includes("warning") ? "Review" : "Ready"}</em>
+    </article>
+  `).join("");
+}
+
+async function loadSystemStatus() {
+  const target = $("#systemStatusList");
+  if (target) target.innerHTML = "<p>Checking backend status.</p>";
+  try {
+    const response = await fetch(`${aiServerUrl}/api/health`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Health check failed");
+    state.systemHealth = data;
+  } catch (error) {
+    state.systemHealth = null;
+    if (target) target.innerHTML = `<p>System status unavailable: ${escapeHtml(error.message)}</p>`;
+    return;
+  }
+  renderSystemStatus();
 }
 
 function renderImportJobs() {
@@ -1555,6 +1642,7 @@ function bindEvents() {
   });
   $("#refreshScriptsBtn").addEventListener("click", loadSavedScripts);
   $("#refreshImportJobsBtn").addEventListener("click", loadImportJobs);
+  $("#refreshSystemStatusBtn").addEventListener("click", loadSystemStatus);
   $("#refreshProductsBtn").addEventListener("click", loadProducts);
   $("#addAdForm").addEventListener("submit", addAdToSupabase);
   window.addEventListener("hashchange", openViewFromHash);
@@ -1629,6 +1717,7 @@ async function init() {
   loadAds();
   loadProducts();
   loadImportJobs();
+  loadSystemStatus();
   openViewFromHash();
   if (supabaseClient) {
     const { data } = await supabaseClient.auth.getSession();
