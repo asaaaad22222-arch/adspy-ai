@@ -672,6 +672,7 @@ function openView(view, options = {}) {
     generator: "AI Ad Generator",
     saved: "Saved Ads",
     plans: "Subscription Plans",
+    betaGuide: "Beta Guide",
     breakdown: "Ad Breakdown",
   }[targetView] || "Dashboard";
   if (!options.skipHash && targetView !== "breakdown") {

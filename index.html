@@ -8,7 +8,7 @@
       name="description"
       content="Find winning e-commerce ads, analyze marketing hooks, and generate high-converting ad creatives using AI."
     />
-    <link rel="stylesheet" href="styles.css?v=beta-1" />
+    <link rel="stylesheet" href="styles.css?v=beta-guide-1" />
   </head>
   <body>
     <div id="backendBanner" class="backend-banner hidden">
@@ -105,6 +105,7 @@
           <button class="nav-item" data-view="generator">AI Ad Generator</button>
           <button class="nav-item" data-view="saved">Saved Ads</button>
           <button class="nav-item" data-view="plans">Plans</button>
+          <button class="nav-item" data-view="betaGuide">Beta Guide</button>
         </nav>
         <button id="signOutBtn" class="ghost-btn">Sign out</button>
       </aside>
@@ -515,12 +516,40 @@
             </div>
           </aside>
         </section>
+
+        <section id="betaGuide" class="view">
+          <div class="guide-layout">
+            <article class="guide-panel">
+              <span class="eyebrow">Beta testing</span>
+              <h3>What to test</h3>
+              <ol>
+                <li>Confirm your plan and AI quota appear in the header and generator.</li>
+                <li>Generate three scripts with different hook types.</li>
+                <li>Use Hook Finder and create hook variations.</li>
+                <li>Filter Ad Search by niche, platform, market, and engagement.</li>
+                <li>Filter Product Finder by niche, platform, market, price, and engagement.</li>
+                <li>Save ads and generated scripts, then reload the app.</li>
+              </ol>
+            </article>
+            <article class="guide-panel">
+              <span class="eyebrow">Report back</span>
+              <h3>Useful feedback</h3>
+              <ul>
+                <li>Which result felt useful enough to reuse?</li>
+                <li>Which screen felt confusing or slow?</li>
+                <li>Did the generated hooks match the selected hook type?</li>
+                <li>Did any saved item disappear after refresh?</li>
+                <li>What feature would make this worth paying for?</li>
+              </ul>
+            </article>
+          </div>
+        </section>
       </main>
     </div>
 
     <div id="toast" class="toast" role="status"></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="config.js?v=beta-1"></script>
-    <script src="app.js?v=beta-1"></script>
+    <script src="config.js?v=beta-guide-1"></script>
+    <script src="app.js?v=beta-guide-1"></script>
   </body>
 </html>
