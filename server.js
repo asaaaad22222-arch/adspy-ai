@@ -861,6 +861,20 @@ app.get("/api/admin/subscriptions", adminRateLimit, requireAdminKey, asyncHandle
   res.json({ ok: true, subscriptions: rows });
 }));
 
+app.get("/api/admin/beta-feedback", adminRateLimit, requireAdminKey, asyncHandler(async (_req, res) => {
+  const [feedback, users] = await Promise.all([
+    supabaseRest("beta_feedback?select=user_id,category,rating,message,created_at&order=created_at.desc&limit=100", { method: "GET" }),
+    supabaseAdminUsers(),
+  ]);
+  const emailById = new Map(users.map((user) => [user.id, user.email]));
+  const rows = (feedback || []).map((item) => ({
+    ...item,
+    email: emailById.get(item.user_id) || null,
+  }));
+
+  res.json({ ok: true, feedback: rows });
+}));
+
 app.post("/api/admin/revoke-subscription", adminRateLimit, requireAdminKey, asyncHandler(async (req, res) => {
   const userId = cleanText(req.body.user_id);
   if (!isUuid(userId)) {

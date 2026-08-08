@@ -109,6 +109,12 @@ View all subscriptions with user emails:
 npm.cmd run admin:subscriptions
 ```
 
+View beta feedback:
+
+```powershell
+npm.cmd run admin:feedback
+```
+
 Daily beta report:
 
 ```powershell

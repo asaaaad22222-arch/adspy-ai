@@ -57,3 +57,14 @@ $subscriptions = Invoke-AdminGet "/api/admin/subscriptions"
 $subscriptions.subscriptions |
   Select-Object email, provider, plan, status, current_period_end |
   Format-Table -AutoSize
+
+Write-Output "Feedback"
+Write-Output "--------"
+try {
+  $feedback = Invoke-AdminGet "/api/admin/beta-feedback"
+  $feedback.feedback |
+    Select-Object email, category, rating, message, created_at |
+    Format-Table -AutoSize -Wrap
+} catch {
+  Write-Output "Feedback unavailable. Run supabase/019_beta_feedback.sql, then retry."
+}
