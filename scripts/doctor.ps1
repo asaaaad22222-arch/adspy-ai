@@ -5,6 +5,7 @@ $envPath = Join-Path $projectRoot ".env"
 $issues = New-Object System.Collections.Generic.List[string]
 $warnings = New-Object System.Collections.Generic.List[string]
 $envValues = @{}
+$expectedServerVersion = "2026-08-08.1"
 
 function Add-Issue($message) {
   $issues.Add($message) | Out-Null
@@ -75,6 +76,7 @@ if ((Has-EnvValue "AI_PROVIDER") -and $envValues["AI_PROVIDER"].ToLowerInvariant
 }
 
 $portListening = $false
+$health = $null
 try {
   $connections = netstat -ano | Select-String ":3001"
   $portListening = [bool]($connections | Select-String "LISTENING")
@@ -82,11 +84,27 @@ try {
   Add-Warning "Could not inspect port 3001."
 }
 
+if ($portListening) {
+  try {
+    $health = Invoke-RestMethod -Uri "http://127.0.0.1:3001/api/health" -TimeoutSec 6
+    $serverVersion = if ($health.version) { $health.version } else { "old/unknown" }
+    if ($serverVersion -ne $expectedServerVersion) {
+      Add-Warning "Backend version is $serverVersion. Expected $expectedServerVersion. Restart with Ctrl+C then npm.cmd run server."
+    }
+  } catch {
+    Add-Warning "Port 3001 is listening, but /api/health is not reachable."
+  }
+}
+
 Write-Output "AdSpy AI local doctor"
 Write-Output "====================="
 
 if ($portListening) {
   Write-Output "Port 3001: already running"
+  if ($health) {
+    $serverVersion = if ($health.version) { $health.version } else { "old/unknown" }
+    Write-Output "Backend version: $serverVersion"
+  }
 } else {
   Write-Output "Port 3001: not running"
 }

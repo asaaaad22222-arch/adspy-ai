@@ -5,6 +5,7 @@ $envPath = Join-Path $projectRoot ".env"
 $issues = New-Object System.Collections.Generic.List[string]
 $warnings = New-Object System.Collections.Generic.List[string]
 $envValues = @{}
+$expectedServerVersion = "2026-08-08.1"
 
 function Add-Issue($message) {
   $issues.Add($message) | Out-Null
@@ -75,6 +76,11 @@ if ($health) {
     Add-Issue "Health endpoint returned ok=false."
   }
 
+  $serverVersion = if ($health.version) { $health.version } else { "old/unknown" }
+  if ($serverVersion -ne $expectedServerVersion) {
+    Add-Issue "Backend version is $serverVersion. Expected $expectedServerVersion. Restart with Ctrl+C then npm.cmd run server."
+  }
+
   if ($health.supabase.url -ne "configured" -or $health.supabase.anonKey -ne "configured" -or $health.supabase.serviceRoleKey -ne "configured") {
     Add-Issue "Supabase is not fully configured."
   }
@@ -138,6 +144,7 @@ Write-Output "Core"
 Write-Output "----"
 [pscustomobject]@{
   backend = if ($health) { "ready" } else { "not_reachable" }
+  version = if ($health -and $health.version) { $health.version } elseif ($health) { "old/unknown" } else { "unknown" }
   supabase = if ($health) { "$($health.supabase.url) / service=$($health.supabase.serviceRoleKey)" } else { "unknown" }
   ai = if ($health) { "$($health.ai.provider) / ollama=$($health.ai.ollama) / model=$($health.ai.ollamaModel)" } else { "unknown" }
   admin = if ($health) { $health.admin } else { "unknown" }

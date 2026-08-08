@@ -9,6 +9,7 @@ const Stripe = require("stripe");
 
 const app = express();
 const port = process.env.PORT || 3001;
+const appVersion = "2026-08-08.1";
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "missing-key" });
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
@@ -311,6 +312,7 @@ async function healthPayload() {
   return {
     ok: true,
     service: "adspy-ai-server",
+    version: appVersion,
     ai: {
       provider: aiProvider,
       ollama,
