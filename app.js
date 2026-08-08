@@ -482,7 +482,7 @@ function legacyAdCard(ad) {
       <div class="creative ${String(ad.creativeType || "video").toLowerCase()}">${scoreBadge(ad)}</div>
       <div class="ad-body">
         <h4>${escapeHtml(ad.advertiser)}</h4>
-        <small>${ad.platform} · ${ad.creativeType} · ${ad.market || "Global"} · ${formatNumber(ad.engagement)} engagement</small>
+        <small>${ad.platform} - ${ad.creativeType} - ${ad.market || "Global"} - ${formatNumber(ad.engagement)} engagement</small>
         <p>${escapeHtml(ad.hook)}</p>
         <span class="tag">${escapeHtml(ad.hookType)}</span>
         <div class="card-actions">
@@ -711,7 +711,7 @@ function renderHookFinder() {
       <article class="hook-result-card">
         <div class="hook-result-top">
           <span class="score-badge winning">${hook.score}</span>
-          <small>${hook.platform} · ${hook.niche}</small>
+          <small>${hook.platform} - ${hook.niche}</small>
         </div>
         <h4>${hook.text}</h4>
         <div class="hook-meta">
@@ -815,21 +815,23 @@ function renderAiUsage() {
       <strong>${escapeHtml(state.subscription.plan || "Demo")} access</strong>
       <small>Generate once or refresh the dashboard to sync usage.</small>
     `;
+    renderBetaStatus();
     return;
   }
 
   target.innerHTML = `
     <span>AI quota</span>
     <strong>${escapeHtml(String(usage.remaining))} of ${escapeHtml(String(usage.limit))} left today</strong>
-    <small>${escapeHtml(usage.plan || state.subscription.plan || "Demo")} plan${usage.persisted ? " · persisted" : " · local counter"}</small>
+    <small>${escapeHtml(usage.plan || state.subscription.plan || "Demo")} plan${usage.persisted ? " - persisted" : " - local counter"}</small>
   `;
+  renderBetaStatus();
 }
 
 function betaAccessLabel(subscription) {
   if (!subscription || !subscription.status) return "Not connected";
   if (subscription.provider === "manual" && subscription.status === "active") return "Manual beta active";
   if (["paypal", "stripe"].includes(subscription.provider) && subscription.status === "active") return "Paid access active";
-  if (subscription.plan === "Demo" && subscription.status === "active") return "Demo mode active";
+  if (subscription.plan === "Demo") return "Demo mode active";
   if (subscription.status === "active") return "Access active";
   return "Access inactive";
 }
@@ -1072,7 +1074,7 @@ function renderBreakdown(ad) {
       <div class="breakdown-card">
         <div class="creative ${ad.creativeType.toLowerCase()}">${scoreBadge(ad)}</div>
         <h3>${ad.advertiser}</h3>
-        <p>${ad.platform} · ${ad.niche} · ${ad.creativeType}</p>
+        <p>${ad.platform} - ${ad.niche} - ${ad.creativeType}</p>
       </div>
       <div class="breakdown-card">
         <h3>Engagement Metrics</h3>
@@ -1101,7 +1103,7 @@ function renderHookLibraryItems(items) {
     <article class="hook-card">
       <h4>${hook.hook_type || hook.hookType}</h4>
       <p>${hook.hook_text || hook.hook}</p>
-      <small>${[hook.platform, hook.niche, hook.target_audience].filter(Boolean).join(" · ") || `${hook.advertiser} · ${hook.platform}`}</small>
+      <small>${[hook.platform, hook.niche, hook.target_audience].filter(Boolean).join(" - ") || `${hook.advertiser} - ${hook.platform}`}</small>
     </article>
   `).join("");
 }
