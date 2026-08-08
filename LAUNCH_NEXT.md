@@ -131,6 +131,12 @@ Check one tester by email:
 powershell -ExecutionPolicy Bypass -File scripts/tester-status.ps1 -Email "tester@example.com"
 ```
 
+Create a tester if Register is blocked:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/create-tester.ps1 -Email "tester@example.com"
+```
+
 View beta feedback:
 
 ```powershell

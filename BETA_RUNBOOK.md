@@ -57,6 +57,14 @@ powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email "tester@
 
 After they create an account, rerun with `-Grant`.
 
+If Register does not work, create the tester from PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/create-tester.ps1 -Email "tester@example.com"
+```
+
+Then run the `next_command` printed by the script.
+
 ## Check One Tester
 
 ```powershell
