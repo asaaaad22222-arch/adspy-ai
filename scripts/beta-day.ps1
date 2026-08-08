@@ -17,8 +17,13 @@ function Run-Step($name, $scriptBlock) {
   Write-Output ("-" * $name.Length)
 
   try {
+    $global:LASTEXITCODE = 0
     $output = & $scriptBlock 2>&1
+    $exitCode = $LASTEXITCODE
     $output | ForEach-Object { Write-Output $_ }
+    if ($null -ne $exitCode -and $exitCode -ne 0) {
+      throw "$name failed with exit code $exitCode"
+    }
     Add-Check $name $true "passed"
   } catch {
     Write-Output $_
