@@ -113,6 +113,12 @@ View active manual beta users:
 npm.cmd run beta:summary
 ```
 
+Quick beta KPI:
+
+```powershell
+npm.cmd run beta:kpi
+```
+
 View all subscriptions with user emails:
 
 ```powershell

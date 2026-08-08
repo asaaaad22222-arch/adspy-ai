@@ -16,6 +16,12 @@ Expected decision:
 GO: free beta can continue.
 ```
 
+Quick KPI view:
+
+```powershell
+npm.cmd run beta:kpi
+```
+
 If the backend is stale:
 
 ```powershell
