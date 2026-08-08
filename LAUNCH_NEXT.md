@@ -86,7 +86,7 @@ npm.cmd run admin:users
 Grant manual beta access:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1 -UserId "SUPABASE_USER_ID" -Plan Starter -Days 30
+powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1 -Email "tester@example.com" -Plan Starter -Days 30
 ```
 
 Use `Starter`, `Pro`, or `Business`.
@@ -94,7 +94,14 @@ Use `Starter`, `Pro`, or `Business`.
 Revoke manual beta access:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/revoke-plan.ps1 -UserId "SUPABASE_USER_ID"
+powershell -ExecutionPolicy Bypass -File scripts/revoke-plan.ps1 -Email "tester@example.com"
+```
+
+Preview grant/revoke without changing data:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1 -Email "tester@example.com" -Plan Starter -DryRun
+powershell -ExecutionPolicy Bypass -File scripts/revoke-plan.ps1 -Email "tester@example.com" -DryRun
 ```
 
 View active manual beta users:

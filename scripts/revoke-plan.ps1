@@ -1,6 +1,9 @@
 param(
-  [Parameter(Mandatory = $true)]
-  [string]$UserId
+  [string]$UserId,
+
+  [string]$Email,
+
+  [switch]$DryRun
 )
 
 $ErrorActionPreference = "Stop"
@@ -17,6 +20,36 @@ Get-Content $envPath | ForEach-Object {
 
 if ([string]::IsNullOrWhiteSpace($adminKey)) {
   throw "ADMIN_API_KEY is missing in .env"
+}
+
+if ([string]::IsNullOrWhiteSpace($UserId) -and [string]::IsNullOrWhiteSpace($Email)) {
+  throw "Provide either -UserId or -Email"
+}
+
+if ([string]::IsNullOrWhiteSpace($UserId)) {
+  $users = Invoke-RestMethod `
+    -Method Get `
+    -Uri "http://127.0.0.1:3001/api/admin/users" `
+    -Headers @{ "x-admin-key" = $adminKey }
+
+  $matchedUser = @($users.users | Where-Object { $_.email -eq $Email })
+  if ($matchedUser.Count -eq 0) {
+    throw "No Supabase user found for email $Email"
+  }
+  if ($matchedUser.Count -gt 1) {
+    throw "Multiple Supabase users found for email $Email"
+  }
+  $UserId = $matchedUser[0].id
+}
+
+if ($DryRun) {
+  [pscustomobject]@{
+    dry_run = $true
+    action = "revoke"
+    email = $Email
+    user_id = $UserId
+  } | ConvertTo-Json
+  return
 }
 
 $body = @{
