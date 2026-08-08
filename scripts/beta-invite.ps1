@@ -5,7 +5,9 @@ param(
   [ValidateSet("Starter", "Pro", "Business")]
   [string]$Plan = "Starter",
 
-  [int]$Days = 30
+  [int]$Days = 30,
+
+  [switch]$Grant
 )
 
 $ErrorActionPreference = "Stop"
@@ -49,6 +51,26 @@ try {
 $matchedUser = @($users.users | Where-Object { $_.email -eq $Email })
 $userStatus = if ($matchedUser.Count -eq 1) { "found" } else { "not_found" }
 $userId = if ($matchedUser.Count -eq 1) { $matchedUser[0].id } else { "" }
+$grantResult = $null
+
+if ($Grant -and $userStatus -ne "found") {
+  throw "Cannot grant beta access yet because $Email does not exist in Supabase. Ask the tester to create an account first."
+}
+
+if ($Grant) {
+  $body = @{
+    user_id = $userId
+    plan = $Plan
+    days = $Days
+  } | ConvertTo-Json
+
+  $grantResult = Invoke-RestMethod `
+    -Method Post `
+    -Uri "http://127.0.0.1:3001/api/admin/grant-subscription" `
+    -Headers @{ "Content-Type" = "application/json"; "x-admin-key" = $envValues["ADMIN_API_KEY"] } `
+    -Body $body `
+    -TimeoutSec 12
+}
 
 Write-Output "AdSpy AI beta invite"
 Write-Output "===================="
@@ -60,12 +82,15 @@ Write-Output ""
   user_id = if ($userId) { $userId } else { "create_account_first" }
   plan = $Plan
   days = $Days
+  access_granted = if ($grantResult) { $true } else { $false }
   app_url = $inviteUrl
 } | Format-List
 
 Write-Output "Access command"
 Write-Output "--------------"
-if ($userStatus -eq "found") {
+if ($grantResult) {
+  Write-Output "Access granted: $($grantResult.plan) $($grantResult.status) until $($grantResult.current_period_end)"
+} elseif ($userStatus -eq "found") {
   Write-Output "powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1 -Email `"$Email`" -Plan $Plan -Days $Days"
 } else {
   Write-Output "Ask the tester to create an account first, then rerun:"
@@ -81,7 +106,7 @@ Write-Output "Je t'invite a tester AdSpy AI en beta gratuite."
 Write-Output ""
 Write-Output "Lien: $inviteUrl"
 Write-Output "Compte: $Email"
-Write-Output "Plan beta prevu: $Plan ($Days jours)"
+Write-Output "Plan beta: $Plan ($Days jours)"
 Write-Output ""
 Write-Output "A tester:"
 Write-Output "1. Connexion ou creation du compte."

@@ -179,6 +179,12 @@ powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email "tester@
 
 If the user already exists, the script prints the exact access command to grant the plan. If not, ask the tester to create an account first, then rerun the invite command.
 
+Generate the invite and grant access in one step:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email "tester@example.com" -Plan Starter -Days 30 -Grant
+```
+
 ## Production Blocks Remaining
 
 1. Run `supabase/017_ai_usage_quotas.sql` for persistent real-user AI quotas.
