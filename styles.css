@@ -735,6 +735,49 @@ select:focus {
   grid-column: 1 / -1;
 }
 
+.beta-status-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(320px, 1.1fr);
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+
+.beta-status-panel p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.beta-status-grid {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 8px 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(247, 244, 238, 0.66);
+}
+
+.beta-status-grid span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.beta-status-grid strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.beta-status-grid small {
+  grid-column: 2;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 .feedback-form {
   display: grid;
   gap: 12px;
@@ -1226,7 +1269,8 @@ select:focus {
   .content-grid,
   .breakdown-grid,
   .generator-layout,
-  .finder-layout {
+  .finder-layout,
+  .beta-status-panel {
     grid-template-columns: 1fr;
   }
 

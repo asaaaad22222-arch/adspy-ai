@@ -335,6 +335,7 @@ function setAuthVisible(isAuthed) {
     $("#userInitial").textContent = state.userEmail.charAt(0).toUpperCase();
     $("#planStatus").textContent = `${state.subscription.plan} ${state.subscription.status}`;
   }
+  renderBetaStatus();
 }
 
 function openAuth(view) {
@@ -384,6 +385,7 @@ async function loadSubscription() {
 
   setAuthVisible(Boolean(state.userId));
   renderPlanAccess();
+  renderBetaStatus();
 }
 
 function hasActiveAccess() {
@@ -823,6 +825,64 @@ function renderAiUsage() {
   `;
 }
 
+function betaAccessLabel(subscription) {
+  if (!subscription || !subscription.status) return "Not connected";
+  if (subscription.provider === "manual" && subscription.status === "active") return "Manual beta active";
+  if (["paypal", "stripe"].includes(subscription.provider) && subscription.status === "active") return "Paid access active";
+  if (subscription.plan === "Demo" && subscription.status === "active") return "Demo mode active";
+  if (subscription.status === "active") return "Access active";
+  return "Access inactive";
+}
+
+function renderBetaStatus() {
+  const target = $("#betaStatusPanel");
+  if (!target) return;
+
+  const subscription = state.subscription || {};
+  const usage = state.aiUsage;
+  const isAuthed = Boolean(state.userId);
+  const periodEnd = subscription.current_period_end
+    ? new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(subscription.current_period_end))
+    : null;
+  const planText = isAuthed ? (subscription.plan || "Free") : "Not connected";
+  const planStatusText = isAuthed ? betaAccessLabel(subscription) : "Sign in required";
+  const quotaText = isAuthed && usage
+    ? `${usage.remaining} of ${usage.limit} left today`
+    : isAuthed
+      ? "Sync after first generation or refresh"
+      : "Sign in first";
+  const accessNote = !isAuthed
+    ? "Sign in to confirm beta access before testing."
+    : subscription.provider === "manual"
+    ? `Manual beta access${periodEnd ? ` until ${periodEnd}` : ""}.`
+    : subscription.plan === "Demo"
+      ? "Demo mode uses a local quota for quick testing."
+      : subscription.status === "active"
+        ? `Access active${periodEnd ? ` until ${periodEnd}` : ""}.`
+        : "Ask the admin to grant beta access after account creation.";
+
+  target.innerHTML = `
+    <div>
+      <span class="eyebrow">Tester status</span>
+      <h3>Beta access status</h3>
+      <p>${escapeHtml(accessNote)}</p>
+    </div>
+    <div class="beta-status-grid">
+      <span>Account</span>
+      <strong>${escapeHtml(isAuthed ? state.userEmail : "Not connected")}</strong>
+      <small>${escapeHtml(isAuthed ? "Signed in and ready to test." : "Create an account or sign in first.")}</small>
+
+      <span>Plan</span>
+      <strong>${escapeHtml(planText)} - ${escapeHtml(planStatusText)}</strong>
+      <small>${escapeHtml(isAuthed ? (periodEnd ? `Valid until ${periodEnd}` : "No paid checkout required for manual beta.") : "Create an account or sign in first.")}</small>
+
+      <span>AI quota</span>
+      <strong>${escapeHtml(quotaText)}</strong>
+      <small>${escapeHtml(isAuthed ? (usage?.persisted ? "Saved in Supabase daily quota." : "Local/demo counter until real user quota syncs.") : "Quota appears after login.")}</small>
+    </div>
+  `;
+}
+
 async function loadAiUsage() {
   try {
     const headers = await aiRequestHeaders();
@@ -834,6 +894,7 @@ async function loadAiUsage() {
     state.aiUsage = null;
   }
   renderAiUsage();
+  renderBetaStatus();
 }
 
 function plainGeneratedScriptText(text, meta) {
