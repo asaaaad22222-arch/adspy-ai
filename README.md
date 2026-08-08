@@ -56,3 +56,7 @@ The local backend is active in `server.js`. Supabase Auth, Supabase persistence,
 ## Production checklist
 
 See `PRODUCTION_CHECKLIST.md` for the secure completion path: Supabase persistence, OpenAI hardening, Stripe/PayPal, scraping, and production security.
+
+## Beta operations
+
+See `BETA_RUNBOOK.md` for the daily free beta workflow: go/no-go checks, tester invites, tester status, feedback exports, and backups.

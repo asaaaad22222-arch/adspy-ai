@@ -1,0 +1,125 @@
+# AdSpy AI - Beta Runbook
+
+## Start The Day
+
+Open PowerShell:
+
+```powershell
+cd C:\Users\HP\Documents\spytool
+npm.cmd run doctor
+npm.cmd run beta:day
+```
+
+Expected decision:
+
+```text
+GO: free beta can continue.
+```
+
+If the backend is stale:
+
+```powershell
+Ctrl + C
+npm.cmd run server
+```
+
+Then rerun:
+
+```powershell
+npm.cmd run beta:day
+```
+
+## Invite A Tester
+
+If the tester already created an account:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email "tester@example.com" -Plan Starter -Days 30 -Grant
+```
+
+If the tester does not exist yet, send the invite message from:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email "tester@example.com" -Plan Starter -Days 30
+```
+
+After they create an account, rerun with `-Grant`.
+
+## Check One Tester
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/tester-status.ps1 -Email "tester@example.com"
+```
+
+Look for:
+
+```text
+active_access: True
+ai_remaining_today: 50
+next_action: Tester is ready
+```
+
+## What Testers Should Do
+
+1. Sign in.
+2. Open Beta Guide.
+3. Confirm plan and quota are visible.
+4. Generate scripts with different hook types.
+5. Use Hook Finder for TikTok, Instagram, and YouTube Shorts angles.
+6. Filter Product Finder by niche, platform, market, price, and engagement.
+7. Save at least one useful item.
+8. Submit feedback from Beta Guide.
+
+## End Of Day
+
+Create a report, feedback CSV, and backup:
+
+```powershell
+npm.cmd run beta:snapshot
+```
+
+Find the latest files:
+
+```powershell
+npm.cmd run beta:latest
+```
+
+Read the latest report:
+
+```powershell
+Get-Content "C:\Users\HP\Documents\spytool\exports\beta-report-YYYYMMDD-HHMMSS.txt"
+```
+
+## If Something Fails
+
+Backend old or unknown:
+
+```powershell
+Ctrl + C
+npm.cmd run server
+```
+
+Then:
+
+```powershell
+npm.cmd run doctor
+npm.cmd run beta:check
+```
+
+Admin rate-limit:
+
+```text
+Wait 60 seconds, then retry the command.
+```
+
+No Supabase user found:
+
+```text
+Ask the tester to create an account first.
+```
+
+Payments not configured:
+
+```text
+OK for free beta. Not OK for paid production launch.
+```

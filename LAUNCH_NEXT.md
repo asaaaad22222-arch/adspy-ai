@@ -1,5 +1,7 @@
 # AdSpy AI - Next Launch Steps
 
+For the daily beta workflow, use `BETA_RUNBOOK.md`.
+
 ## Local Run
 
 ```powershell
