@@ -155,6 +155,12 @@ npm.cmd run beta:snapshot
 
 This creates a text report, feedback CSV, and project backup.
 
+Show latest beta report, feedback CSV, and backup paths:
+
+```powershell
+npm.cmd run beta:latest
+```
+
 Before inviting beta testers, run:
 
 ```powershell
