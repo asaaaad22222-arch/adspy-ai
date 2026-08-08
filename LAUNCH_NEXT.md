@@ -133,6 +133,14 @@ Daily beta report:
 npm.cmd run beta:report
 ```
 
+Full beta snapshot:
+
+```powershell
+npm.cmd run beta:snapshot
+```
+
+This creates a text report, feedback CSV, and project backup.
+
 ## Production Blocks Remaining
 
 1. Run `supabase/017_ai_usage_quotas.sql` for persistent real-user AI quotas.
