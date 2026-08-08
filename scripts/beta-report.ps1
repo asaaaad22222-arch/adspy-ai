@@ -62,9 +62,13 @@ Write-Output "Feedback"
 Write-Output "--------"
 try {
   $feedback = Invoke-AdminGet "/api/admin/beta-feedback"
-  $feedback.feedback |
-    Select-Object email, category, rating, message, created_at |
-    Format-Table -AutoSize -Wrap
+  if (-not $feedback.feedback -or $feedback.feedback.Count -eq 0) {
+    Write-Output "No beta feedback yet."
+  } else {
+    $feedback.feedback |
+      Select-Object email, category, rating, message, created_at |
+      Format-Table -AutoSize -Wrap
+  }
 } catch {
   Write-Output "Feedback unavailable. Run supabase/019_beta_feedback.sql, then retry."
 }

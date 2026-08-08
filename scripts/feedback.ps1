@@ -27,4 +27,9 @@ try {
   throw
 }
 
+if (-not $result.feedback -or $result.feedback.Count -eq 0) {
+  Write-Output "No beta feedback yet."
+  exit 0
+}
+
 $result.feedback | Select-Object email, category, rating, message, created_at
