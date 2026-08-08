@@ -18,6 +18,7 @@
     "beta:summary": "powershell -ExecutionPolicy Bypass -File scripts/beta-summary.ps1",
     "beta:report": "powershell -ExecutionPolicy Bypass -File scripts/beta-report.ps1",
     "beta:check": "powershell -ExecutionPolicy Bypass -File scripts/beta-check.ps1",
+    "beta:invite": "powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1",
     "beta:snapshot": "powershell -ExecutionPolicy Bypass -File scripts/beta-snapshot.ps1",
     "backup": "powershell -ExecutionPolicy Bypass -File scripts/backup.ps1",
     "prod:check": "powershell -ExecutionPolicy Bypass -File scripts/production-check.ps1",

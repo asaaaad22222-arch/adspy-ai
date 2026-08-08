@@ -157,6 +157,14 @@ npm.cmd run beta:check
 
 This checks the local server, Supabase connection, admin key, ingestion key, AI provider, beta subscriptions, and feedback table. It is designed for the free beta phase, so missing PayPal or Stripe is only a warning.
 
+Generate a beta invite and tester checklist:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email "tester@example.com" -Plan Starter -Days 30
+```
+
+If the user already exists, the script prints the exact access command to grant the plan. If not, ask the tester to create an account first, then rerun the invite command.
+
 ## Production Blocks Remaining
 
 1. Run `supabase/017_ai_usage_quotas.sql` for persistent real-user AI quotas.

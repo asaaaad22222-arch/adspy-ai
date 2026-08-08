@@ -1,0 +1,95 @@
+param(
+  [Parameter(Mandatory = $true)]
+  [string]$Email,
+
+  [ValidateSet("Starter", "Pro", "Business")]
+  [string]$Plan = "Starter",
+
+  [int]$Days = 30
+)
+
+$ErrorActionPreference = "Stop"
+
+$projectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
+$envPath = Join-Path $projectRoot ".env"
+$envValues = @{}
+
+if (-not (Test-Path $envPath)) {
+  throw ".env is missing."
+}
+
+Get-Content $envPath | ForEach-Object {
+  if ($_ -match "^\s*([^#=]+)=(.*)$") {
+    $envValues[$matches[1].Trim()] = $matches[2].Trim()
+  }
+}
+
+if (-not $envValues.ContainsKey("ADMIN_API_KEY") -or [string]::IsNullOrWhiteSpace($envValues["ADMIN_API_KEY"])) {
+  throw "ADMIN_API_KEY is missing in .env"
+}
+
+$appUrl = if ($envValues.ContainsKey("APP_BASE_URL") -and -not [string]::IsNullOrWhiteSpace($envValues["APP_BASE_URL"])) {
+  $envValues["APP_BASE_URL"].TrimEnd("/")
+} else {
+  "http://127.0.0.1:3001"
+}
+$appUrl = $appUrl -replace "/index\.html$", ""
+$inviteUrl = "$appUrl/index.html?fresh=beta"
+
+try {
+  $users = Invoke-RestMethod `
+    -Method Get `
+    -Uri "http://127.0.0.1:3001/api/admin/users" `
+    -Headers @{ "x-admin-key" = $envValues["ADMIN_API_KEY"] } `
+    -TimeoutSec 12
+} catch {
+  throw "Backend/admin users endpoint is not reachable. Start the server with npm.cmd run server, then retry."
+}
+
+$matchedUser = @($users.users | Where-Object { $_.email -eq $Email })
+$userStatus = if ($matchedUser.Count -eq 1) { "found" } else { "not_found" }
+$userId = if ($matchedUser.Count -eq 1) { $matchedUser[0].id } else { "" }
+
+Write-Output "AdSpy AI beta invite"
+Write-Output "===================="
+Write-Output ""
+
+[pscustomobject]@{
+  email = $Email
+  user_status = $userStatus
+  user_id = if ($userId) { $userId } else { "create_account_first" }
+  plan = $Plan
+  days = $Days
+  app_url = $inviteUrl
+} | Format-List
+
+Write-Output "Access command"
+Write-Output "--------------"
+if ($userStatus -eq "found") {
+  Write-Output "powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1 -Email `"$Email`" -Plan $Plan -Days $Days"
+} else {
+  Write-Output "Ask the tester to create an account first, then rerun:"
+  Write-Output "powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email `"$Email`" -Plan $Plan -Days $Days"
+}
+
+Write-Output ""
+Write-Output "Message to send"
+Write-Output "---------------"
+Write-Output "Bonjour,"
+Write-Output ""
+Write-Output "Je t'invite a tester AdSpy AI en beta gratuite."
+Write-Output ""
+Write-Output "Lien: $inviteUrl"
+Write-Output "Compte: $Email"
+Write-Output "Plan beta prevu: $Plan ($Days jours)"
+Write-Output ""
+Write-Output "A tester:"
+Write-Output "1. Connexion ou creation du compte."
+Write-Output "2. AI Ad Generator: generer 3 scripts avec des hooks differents."
+Write-Output "3. Hook Finder: comparer plusieurs angles pour TikTok, Instagram, YouTube Shorts."
+Write-Output "4. Product Finder: filtrer par niche, plateforme, marche, engagement et prix."
+Write-Output "5. Saved Ads: sauvegarder au moins une annonce ou un script."
+Write-Output "6. Beta Guide: envoyer un feedback avec une note et un commentaire."
+Write-Output ""
+Write-Output "Dis-moi surtout ce qui est confus, lent, inutile, ou assez bon pour payer."
+Write-Output "Merci."
