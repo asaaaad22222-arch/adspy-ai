@@ -39,10 +39,12 @@ if (-not (Test-Path $envPath)) {
 }
 
 $requiredServerKeys = @(
+  "NODE_ENV",
   "SUPABASE_URL",
   "SUPABASE_ANON_KEY",
   "SUPABASE_SERVICE_ROLE_KEY",
   "INGESTION_API_KEY",
+  "ALLOW_DEMO_AI",
   "APP_BASE_URL",
   "FRONTEND_ORIGINS"
 )
@@ -55,12 +57,20 @@ foreach ($key in $requiredServerKeys) {
   }
 }
 
+if ((Has-Value "NODE_ENV") -and $envValues["NODE_ENV"].ToLowerInvariant() -ne "production") {
+  Add-Issue "NODE_ENV must be production."
+}
+
 if ((Has-Value "ALLOW_DEMO_AI") -and $envValues["ALLOW_DEMO_AI"].ToLowerInvariant() -ne "false") {
   Add-Issue "ALLOW_DEMO_AI must be false in production."
 }
 
 if ((Has-Value "APP_BASE_URL") -and $envValues["APP_BASE_URL"] -match "127\.0\.0\.1|localhost") {
   Add-Issue "APP_BASE_URL is still local. Use the production HTTPS domain."
+}
+
+if ((Has-Value "APP_BASE_URL") -and $envValues["APP_BASE_URL"] -notmatch "^https://") {
+  Add-Issue "APP_BASE_URL must use HTTPS in production."
 }
 
 if ((Has-Value "FRONTEND_ORIGINS") -and $envValues["FRONTEND_ORIGINS"] -match "127\.0\.0\.1|localhost") {

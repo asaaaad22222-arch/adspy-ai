@@ -42,7 +42,7 @@ Keep these in server environment variables, never in frontend files. Use `.env.p
 powershell -ExecutionPolicy Bypass -File scripts/production-check.ps1 -EnvFile ".env.production"
 ```
 
-For production, `ALLOW_DEMO_AI=false`, `APP_BASE_URL` must be HTTPS, and `FRONTEND_ORIGINS` must contain only the production domain.
+For production, `NODE_ENV=production`, `ALLOW_DEMO_AI=false`, `APP_BASE_URL` must be HTTPS, and `FRONTEND_ORIGINS` must contain only the production domain.
 
 ## Feature Completion Order
 
@@ -80,6 +80,7 @@ For production, `ALLOW_DEMO_AI=false`, `APP_BASE_URL` must be HTTPS, and `FRONTE
    - Include source, source ad id, date, platform, advertiser, and creative URL fields.
 
 5. Security hardening
+   - Set `NODE_ENV=production`.
    - Disable demo mode in production: `ALLOW_DEMO_AI=false`.
    - Restrict `FRONTEND_ORIGINS` to the production domain.
    - Rotate any API key that was pasted into chat.
