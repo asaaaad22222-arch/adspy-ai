@@ -3,6 +3,7 @@
 !.env.example
 node_modules/
 backups/
+exports/
 npm-debug.log*
 *.log
 dist/

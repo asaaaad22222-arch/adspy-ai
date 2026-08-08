@@ -115,6 +115,12 @@ View beta feedback:
 npm.cmd run admin:feedback
 ```
 
+Export beta feedback as CSV:
+
+```powershell
+npm.cmd run export:feedback
+```
+
 Daily beta report:
 
 ```powershell
