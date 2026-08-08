@@ -11,6 +11,7 @@
     "admin:users": "powershell -ExecutionPolicy Bypass -File scripts/list-users.ps1",
     "admin:subscriptions": "powershell -ExecutionPolicy Bypass -File scripts/subscriptions.ps1",
     "admin:feedback": "powershell -ExecutionPolicy Bypass -File scripts/feedback.ps1",
+    "tester:status": "powershell -ExecutionPolicy Bypass -File scripts/tester-status.ps1",
     "export:feedback": "powershell -ExecutionPolicy Bypass -File scripts/export-feedback.ps1",
     "open:feedback-export": "powershell -ExecutionPolicy Bypass -File scripts/open-feedback-export.ps1",
     "grant:plan": "powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1",

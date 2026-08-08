@@ -861,6 +861,72 @@ app.get("/api/admin/subscriptions", adminRateLimit, requireAdminKey, asyncHandle
   res.json({ ok: true, subscriptions: rows });
 }));
 
+app.get("/api/admin/tester-status", adminRateLimit, requireAdminKey, asyncHandler(async (req, res) => {
+  const email = cleanText(req.query.email).toLowerCase();
+  if (!email) {
+    res.status(400).json({ error: "email query parameter is required" });
+    return;
+  }
+
+  const users = await supabaseAdminUsers();
+  const user = users.find((item) => String(item.email || "").toLowerCase() === email);
+  if (!user) {
+    res.json({
+      ok: true,
+      email,
+      user_status: "not_found",
+      next_action: "Ask the tester to create an account, then rerun beta-invite with -Grant.",
+    });
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const [subscriptions, usageRows, feedbackRows] = await Promise.all([
+    supabaseRest(`subscriptions?user_id=eq.${user.id}&select=provider,plan,status,current_period_end,updated_at&order=updated_at.desc`, { method: "GET" }),
+    supabaseRest(`ai_usage_daily?user_id=eq.${user.id}&usage_date=eq.${today}&select=plan,count,usage_date,updated_at&limit=1`, { method: "GET" }).catch(() => []),
+    supabaseRest(`beta_feedback?user_id=eq.${user.id}&select=category,rating,message,created_at&order=created_at.desc&limit=5`, { method: "GET" }).catch(() => []),
+  ]);
+  const subscription = subscriptions?.[0] || {
+    provider: null,
+    plan: "Free",
+    status: "inactive",
+    current_period_end: null,
+    updated_at: null,
+  };
+  const isExpired = subscription.current_period_end
+    ? new Date(subscription.current_period_end).getTime() <= Date.now()
+    : false;
+  const plan = subscription.status === "active" && !isExpired ? subscription.plan : "Free";
+  const quotaLimit = aiQuotaForPlan(plan === "Free" ? "Starter" : plan);
+  const quotaUsed = Number(usageRows?.[0]?.count || 0);
+
+  res.json({
+    ok: true,
+    email: user.email,
+    user_status: "found",
+    user_id: user.id,
+    created_at: user.created_at,
+    last_sign_in_at: user.last_sign_in_at,
+    subscription: {
+      ...subscription,
+      expired: isExpired,
+      active_access: subscription.status === "active" && !isExpired,
+    },
+    ai_usage_today: {
+      plan,
+      limit: quotaLimit,
+      used: quotaUsed,
+      remaining: Math.max(quotaLimit - quotaUsed, 0),
+      persisted: Boolean(usageRows?.[0]),
+    },
+    feedback_count_recent: feedbackRows?.length || 0,
+    latest_feedback: feedbackRows?.[0] || null,
+    next_action: subscription.status === "active" && !isExpired
+      ? "Tester is ready. Ask them to open the app and submit feedback from Beta Guide."
+      : "Grant access with beta-invite -Grant or grant-plan.ps1.",
+  });
+}));
+
 app.get("/api/admin/beta-feedback", adminRateLimit, requireAdminKey, asyncHandler(async (_req, res) => {
   const [feedback, users] = await Promise.all([
     supabaseRest("beta_feedback?select=user_id,category,rating,message,created_at&order=created_at.desc&limit=100", { method: "GET" }),

@@ -117,6 +117,12 @@ View all subscriptions with user emails:
 npm.cmd run admin:subscriptions
 ```
 
+Check one tester by email:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/tester-status.ps1 -Email "tester@example.com"
+```
+
 View beta feedback:
 
 ```powershell
