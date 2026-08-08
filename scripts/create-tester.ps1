@@ -82,7 +82,10 @@ try {
         exit 0
       }
     } catch {
-      throw $_
+      if ($message -like "*Cannot POST /api/admin/create-tester*" -or $message -like "*Cannot*create-tester*") {
+        throw "Backend is not updated. Restart the server with Ctrl+C then npm.cmd run server, and confirm npm.cmd run doctor shows 2026-08-08.2."
+      }
+      throw "Create tester failed with non-JSON response: $message"
     }
   }
   throw
