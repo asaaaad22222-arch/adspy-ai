@@ -5,7 +5,7 @@ $envPath = Join-Path $projectRoot ".env"
 $issues = New-Object System.Collections.Generic.List[string]
 $warnings = New-Object System.Collections.Generic.List[string]
 $envValues = @{}
-$expectedServerVersion = "2026-08-08.1"
+$expectedServerVersion = "2026-08-08.2"
 
 function Add-Issue($message) {
   $issues.Add($message) | Out-Null

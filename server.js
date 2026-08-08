@@ -9,7 +9,7 @@ const Stripe = require("stripe");
 
 const app = express();
 const port = process.env.PORT || 3001;
-const appVersion = "2026-08-08.1";
+const appVersion = "2026-08-08.2";
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "missing-key" });
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY)
@@ -848,6 +848,66 @@ async function supabaseAdminUsers() {
   }
   return data.users || [];
 }
+
+async function supabaseCreateAdminUser({ email, password }) {
+  const response = await fetch(`${supabaseUrl}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: {
+      apikey: supabaseServiceRoleKey,
+      authorization: `Bearer ${supabaseServiceRoleKey}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: {
+        source: "adspy_beta_admin",
+      },
+    }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data?.message || data?.error || "Supabase admin user create request failed");
+  }
+  return data;
+}
+
+app.post("/api/admin/create-tester", adminRateLimit, requireAdminKey, asyncHandler(async (req, res) => {
+  const email = cleanText(req.body.email).toLowerCase();
+  const password = cleanText(req.body.password);
+
+  if (!email || !email.includes("@")) {
+    res.status(400).json({ error: "A valid email is required" });
+    return;
+  }
+
+  if (!password || password.length < 8) {
+    res.status(400).json({ error: "Password must be at least 8 characters" });
+    return;
+  }
+
+  const existingUser = (await supabaseAdminUsers())
+    .find((user) => String(user.email || "").toLowerCase() === email);
+  if (existingUser) {
+    res.status(409).json({
+      error: "Tester already exists",
+      email: existingUser.email,
+      user_id: existingUser.id,
+      next_action: "Grant access with beta-invite -Grant.",
+    });
+    return;
+  }
+
+  const user = await supabaseCreateAdminUser({ email, password });
+  res.json({
+    ok: true,
+    email: user.email,
+    user_id: user.id,
+    email_confirmed: Boolean(user.email_confirmed_at),
+    next_action: "Grant access with beta-invite -Grant.",
+  });
+}));
 
 app.get("/api/admin/subscriptions", adminRateLimit, requireAdminKey, asyncHandler(async (_req, res) => {
   const [subscriptions, users] = await Promise.all([
