@@ -27,6 +27,7 @@ Keep the PowerShell window open while testing.
 ```powershell
 npm.cmd test
 npm.cmd run health
+npm.cmd run beta:check
 npm.cmd run prod:check
 npm.cmd run doctor
 ```
@@ -147,6 +148,14 @@ npm.cmd run beta:snapshot
 ```
 
 This creates a text report, feedback CSV, and project backup.
+
+Before inviting beta testers, run:
+
+```powershell
+npm.cmd run beta:check
+```
+
+This checks the local server, Supabase connection, admin key, ingestion key, AI provider, beta subscriptions, and feedback table. It is designed for the free beta phase, so missing PayPal or Stripe is only a warning.
 
 ## Production Blocks Remaining
 
