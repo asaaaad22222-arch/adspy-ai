@@ -32,4 +32,19 @@ if (-not $result.feedback -or $result.feedback.Count -eq 0) {
   exit 0
 }
 
+Write-Output "Feedback summary"
+$result.feedback |
+  Group-Object category |
+  ForEach-Object {
+    $ratings = @($_.Group | ForEach-Object { [int]$_.rating })
+    [pscustomobject]@{
+      category = $_.Name
+      count = $_.Count
+      avg_rating = [math]::Round(($ratings | Measure-Object -Average).Average, 2)
+    }
+  } |
+  Sort-Object count -Descending |
+  Format-Table -AutoSize
+
+Write-Output "Feedback details"
 $result.feedback | Select-Object email, category, rating, message, created_at

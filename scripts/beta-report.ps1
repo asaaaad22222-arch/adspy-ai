@@ -65,6 +65,21 @@ try {
   if (-not $feedback.feedback -or $feedback.feedback.Count -eq 0) {
     Write-Output "No beta feedback yet."
   } else {
+    Write-Output "Feedback summary"
+    $feedback.feedback |
+      Group-Object category |
+      ForEach-Object {
+        $ratings = @($_.Group | ForEach-Object { [int]$_.rating })
+        [pscustomobject]@{
+          category = $_.Name
+          count = $_.Count
+          avg_rating = [math]::Round(($ratings | Measure-Object -Average).Average, 2)
+        }
+      } |
+      Sort-Object count -Descending |
+      Format-Table -AutoSize
+
+    Write-Output "Feedback details"
     $feedback.feedback |
       Select-Object email, category, rating, message, created_at |
       Format-Table -AutoSize -Wrap
