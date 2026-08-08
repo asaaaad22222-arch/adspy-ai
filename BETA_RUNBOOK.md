@@ -49,6 +49,12 @@ If the tester already created an account:
 powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email "tester@example.com" -Plan Starter -Days 30 -Grant
 ```
 
+Important: `http://127.0.0.1:3001` works only on the computer running the server. Do not email that local URL to remote testers. For external testers, host the app first and pass the public URL:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email "tester@example.com" -Plan Starter -Days 30 -Grant -PublicUrl "https://your-public-domain.com"
+```
+
 If the tester does not exist yet, send the invite message from:
 
 ```powershell

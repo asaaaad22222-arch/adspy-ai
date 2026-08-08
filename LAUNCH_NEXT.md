@@ -217,6 +217,12 @@ Generate the invite and grant access in one step:
 powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email "tester@example.com" -Plan Starter -Days 30 -Grant
 ```
 
+For testers outside your computer, use a hosted/public URL:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/beta-invite.ps1 -Email "tester@example.com" -Plan Starter -Days 30 -Grant -PublicUrl "https://your-public-domain.com"
+```
+
 ## Production Blocks Remaining
 
 1. Run `supabase/017_ai_usage_quotas.sql` for persistent real-user AI quotas.

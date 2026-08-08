@@ -7,6 +7,8 @@ param(
 
   [int]$Days = 30,
 
+  [string]$PublicUrl,
+
   [switch]$Grant
 )
 
@@ -30,13 +32,16 @@ if (-not $envValues.ContainsKey("ADMIN_API_KEY") -or [string]::IsNullOrWhiteSpac
   throw "ADMIN_API_KEY is missing in .env"
 }
 
-$appUrl = if ($envValues.ContainsKey("APP_BASE_URL") -and -not [string]::IsNullOrWhiteSpace($envValues["APP_BASE_URL"])) {
+$appUrl = if (-not [string]::IsNullOrWhiteSpace($PublicUrl)) {
+  $PublicUrl.TrimEnd("/")
+} elseif ($envValues.ContainsKey("APP_BASE_URL") -and -not [string]::IsNullOrWhiteSpace($envValues["APP_BASE_URL"])) {
   $envValues["APP_BASE_URL"].TrimEnd("/")
 } else {
   "http://127.0.0.1:3001"
 }
 $appUrl = $appUrl -replace "/index\.html$", ""
 $inviteUrl = "$appUrl/index.html?fresh=beta"
+$isLocalInviteUrl = $inviteUrl -match "127\.0\.0\.1|localhost"
 
 try {
   $users = Invoke-RestMethod `
@@ -84,7 +89,16 @@ Write-Output ""
   days = $Days
   access_granted = if ($grantResult) { $true } else { $false }
   app_url = $inviteUrl
+  local_only_link = $isLocalInviteUrl
 } | Format-List
+
+if ($isLocalInviteUrl) {
+  Write-Output "Link warning"
+  Write-Output "------------"
+  Write-Output "This invite URL is local-only. It works only on this computer."
+  Write-Output "Do not email it to a remote tester. Use -PublicUrl `"https://your-public-domain.com`" when the app is hosted."
+  Write-Output ""
+}
 
 Write-Output "Access command"
 Write-Output "--------------"
@@ -105,6 +119,9 @@ Write-Output ""
 Write-Output "Je t'invite a tester AdSpy AI en beta gratuite."
 Write-Output ""
 Write-Output "Lien: $inviteUrl"
+if ($isLocalInviteUrl) {
+  Write-Output "Note admin: ce lien local ne marche que sur l'ordinateur ou le serveur tourne."
+}
 Write-Output "Compte: $Email"
 Write-Output "Plan beta: $Plan ($Days jours)"
 Write-Output ""
