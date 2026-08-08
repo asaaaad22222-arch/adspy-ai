@@ -163,6 +163,12 @@ Show latest beta report, feedback CSV, and backup paths:
 npm.cmd run beta:latest
 ```
 
+Read the latest beta report:
+
+```powershell
+npm.cmd run beta:read-report
+```
+
 Before inviting beta testers, run:
 
 ```powershell

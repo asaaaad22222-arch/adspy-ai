@@ -87,7 +87,7 @@ npm.cmd run beta:latest
 Read the latest report:
 
 ```powershell
-Get-Content "C:\Users\HP\Documents\spytool\exports\beta-report-YYYYMMDD-HHMMSS.txt"
+npm.cmd run beta:read-report
 ```
 
 ## If Something Fails
