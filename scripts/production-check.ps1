@@ -1,7 +1,11 @@
+param(
+  [string]$EnvFile = ".env"
+)
+
 $ErrorActionPreference = "Stop"
 
 $projectRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
-$envPath = Join-Path $projectRoot ".env"
+$envPath = Join-Path $projectRoot $EnvFile
 $issues = New-Object System.Collections.Generic.List[string]
 $warnings = New-Object System.Collections.Generic.List[string]
 $envValues = @{}
@@ -25,7 +29,7 @@ function Is-Placeholder($name) {
 }
 
 if (-not (Test-Path $envPath)) {
-  Add-Issue ".env is missing."
+  Add-Issue "$EnvFile is missing."
 } else {
   Get-Content $envPath | ForEach-Object {
     if ($_ -match "^\s*([^#=]+)=(.*)$") {
@@ -84,6 +88,8 @@ if (-not (Has-Value "ADMIN_API_KEY")) {
 
 Write-Output "Production readiness check"
 Write-Output "=========================="
+Write-Output "Env file: $EnvFile"
+Write-Output ""
 
 if ($issues.Count -eq 0) {
   Write-Output "Blocking issues: none"

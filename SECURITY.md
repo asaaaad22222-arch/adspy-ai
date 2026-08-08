@@ -13,6 +13,8 @@ Keep these values in `.env` only:
 
 The `.env` file is ignored by Git.
 
+For production, copy `.env.production.example` into your hosting provider settings and replace every placeholder with a real server-side value. Do not commit `.env.production`.
+
 ## Public Keys
 
 The Supabase anon publishable key in `config.js` is allowed in the browser. Row Level Security must stay enabled in Supabase.
