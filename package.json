@@ -12,6 +12,7 @@
     "admin:subscriptions": "powershell -ExecutionPolicy Bypass -File scripts/subscriptions.ps1",
     "admin:feedback": "powershell -ExecutionPolicy Bypass -File scripts/feedback.ps1",
     "export:feedback": "powershell -ExecutionPolicy Bypass -File scripts/export-feedback.ps1",
+    "open:feedback-export": "powershell -ExecutionPolicy Bypass -File scripts/open-feedback-export.ps1",
     "grant:plan": "powershell -ExecutionPolicy Bypass -File scripts/grant-plan.ps1",
     "revoke:plan": "powershell -ExecutionPolicy Bypass -File scripts/revoke-plan.ps1",
     "beta:summary": "powershell -ExecutionPolicy Bypass -File scripts/beta-summary.ps1",

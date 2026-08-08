@@ -121,6 +121,12 @@ Export beta feedback as CSV:
 npm.cmd run export:feedback
 ```
 
+Open latest feedback CSV:
+
+```powershell
+npm.cmd run open:feedback-export
+```
+
 Daily beta report:
 
 ```powershell
