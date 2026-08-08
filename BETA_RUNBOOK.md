@@ -22,6 +22,12 @@ Quick KPI view:
 npm.cmd run beta:kpi
 ```
 
+Beta target before paid launch:
+
+```text
+5 useful feedback submissions from real testers.
+```
+
 If the backend is stale:
 
 ```powershell
