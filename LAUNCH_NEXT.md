@@ -157,6 +157,20 @@ npm.cmd run beta:check
 
 This checks the local server, Supabase connection, admin key, ingestion key, AI provider, beta subscriptions, and feedback table. It is designed for the free beta phase, so missing PayPal or Stripe is only a warning.
 
+For a full daily beta go/no-go:
+
+```powershell
+npm.cmd run beta:day
+```
+
+This runs code syntax checks and beta readiness. It prints `GO` only when the free beta can continue safely.
+
+If you need the detailed report after `beta:day`, wait about 60 seconds, then run:
+
+```powershell
+npm.cmd run beta:report
+```
+
 Generate a beta invite and tester checklist:
 
 ```powershell
